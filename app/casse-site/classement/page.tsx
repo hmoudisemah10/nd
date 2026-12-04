@@ -1,14 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchLeaderboard, type LeaderboardEntry } from "@/lib/supabase/sync";
+
+const MEDALS = ["🥇", "🥈", "🥉"];
 
 export default function ClassementPage() {
   const [loading, setLoading] = useState(true);
   const [online, setOnline] = useState(false);
   const [rows, setRows] = useState<LeaderboardEntry[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | undefined>();
+
+  const loadData = useCallback(async () => {
+    try {
+      const res = await fetchLeaderboard();
+      setOnline(res.online);
+      setRows(res.rows);
+      setErrorMsg(res.error);
+    } catch {
+      setOnline(false);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -40,7 +55,17 @@ export default function ClassementPage() {
               Meilleurs scores enregistrés sur Casse-Site : 2006 → 2027.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                void loadData();
+              }}
+              className="rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
+            >
+              ↻ Actualiser
+            </button>
             <Link
               href="/casse-site"
               className="rounded-lg border border-white/15 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
@@ -95,7 +120,7 @@ export default function ClassementPage() {
                 {rows.map((row, idx) => (
                   <tr key={`${row.pseudo}-${idx}`} className="hover:bg-white/5">
                     <td className="px-4 py-3 font-mono font-bold text-indigo-300">
-                      {idx + 1}
+                      {MEDALS[idx] ?? idx + 1}
                     </td>
                     <td className="px-4 py-3 font-semibold text-white">{row.pseudo}</td>
                     <td className="px-4 py-3 font-mono font-bold text-amber-300">

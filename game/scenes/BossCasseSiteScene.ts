@@ -6,11 +6,12 @@ import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
 import { sound } from "@/game/core/sound";
 
-type ArcadeColliderArg = Parameters<Phaser.Types.Physics.Arcade.ArcadePhysicsCallback>[0];
-
 interface DomBrick {
   element: HTMLElement;
-  bodyRect: Phaser.GameObjects.Rectangle;
+  x: number;
+  y: number;
+  halfW: number;
+  halfH: number;
   hits: number;
   broken: boolean;
 }
@@ -25,11 +26,14 @@ export class BossCasseSiteScene extends BaseMiniGame {
   private paddle!: Phaser.GameObjects.Rectangle;
   private ball!: Phaser.GameObjects.Arc;
   private ballAttached = true;
+  private ballVx = 0;
+  private ballVy = 0;
+  private readonly ballRadius = 9;
+  private paddleWidth = 152;
   private aiCore!: Phaser.GameObjects.Arc;
   private phaseLabel!: Phaser.GameObjects.Text;
   private domBricks: DomBrick[] = [];
-  private targetGroup!: Phaser.Physics.Arcade.StaticGroup;
-  private domGroup!: Phaser.Physics.Arcade.StaticGroup;
+  private hitCooldownMap = new Map<object, number>();
   private glitchProjectiles: Phaser.GameObjects.Arc[] = [];
   private drops: BossDrop[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -43,7 +47,6 @@ export class BossCasseSiteScene extends BaseMiniGame {
   private laserBeam?: Phaser.GameObjects.Rectangle;
   private laserTimer = 0;
 
-  // Bonus / malus timers
   private doubleDamageUntil = 0;
   private piercingUntil = 0;
   private homingUntil = 0;
@@ -59,9 +62,13 @@ export class BossCasseSiteScene extends BaseMiniGame {
     this.cameras.main.setBackgroundColor("rgba(0,0,0,0)");
 
     this.domBricks = [];
+    this.hitCooldownMap.clear();
     this.glitchProjectiles = [];
     this.drops = [];
     this.ballAttached = true;
+    this.ballVx = 0;
+    this.ballVy = 0;
+    this.paddleWidth = 152;
     this.phaseIndex = 0;
     this.phaseElapsed = 0;
     this.attackElapsed = 0;
@@ -74,23 +81,19 @@ export class BossCasseSiteScene extends BaseMiniGame {
     this.glitchInvertUntil = 0;
 
     const width = 960;
-    const height = 540;
-
-    this.physics.world.setBounds(0, 0, width, height);
-    this.physics.world.setBoundsCollision(true, true, true, false);
 
     this.phaseLabel = this.add
-      .text(width / 2, 16, "⚡ BOSS 2027 : CŒUR DE L'IA • Cassez les 6 fragments & le site !", {
-        fontSize: "14px",
+      .text(width / 2, 14, "⚡ BOSS 2027 : CŒUR DE L'IA • Brisez les 6 fragments & le site !", {
+        fontFamily: this.levelData.theme.canvasFont,
+        fontSize: "13px",
         color: "#22d3ee",
-        backgroundColor: "rgba(9, 4, 24, 0.85)",
-        padding: { x: 10, y: 4 },
+        backgroundColor: "rgba(8, 4, 22, 0.86)",
+        padding: { x: 12, y: 5 },
         fontStyle: "bold",
       })
       .setOrigin(0.5, 0)
       .setDepth(20);
 
-    // Center AI Core
     this.aiCore = this.add
       .circle(width / 2, 210, 34, 0xec4899, 0.35)
       .setStrokeStyle(3, 0x22d3ee, 0.95);
@@ -104,34 +107,17 @@ export class BossCasseSiteScene extends BaseMiniGame {
     });
 
     this.paddle = this.add
-      .rectangle(width / 2, 502, 148, 16, 0x22d3ee)
+      .rectangle(width / 2, 502, this.paddleWidth, 16, 0x22d3ee)
       .setStrokeStyle(2, 0xffffff, 0.95)
       .setDepth(10);
-    this.physics.add.existing(this.paddle, false);
-    const paddleBody = this.paddle.body as Phaser.Physics.Arcade.Body;
-    paddleBody.setImmovable(true).setAllowGravity(false).setCollideWorldBounds(true);
 
     this.ball = this.add
-      .circle(width / 2, 482, 9, 0xf472b6)
+      .circle(width / 2, 482, this.ballRadius, 0xf472b6)
       .setStrokeStyle(2, 0xffffff, 1)
       .setDepth(10);
-    this.physics.add.existing(this.ball, false);
-    const ballBody = this.ball.body as Phaser.Physics.Arcade.Body;
-    ballBody
-      .setCircle(9)
-      .setCollideWorldBounds(true)
-      .setBounce(1, 1)
-      .setAllowGravity(false);
-
-    this.targetGroup = this.physics.add.staticGroup();
-    this.domGroup = this.physics.add.staticGroup();
 
     this.spawnCoreFragments();
     this.bindBreakableDomElements();
-
-    this.physics.add.collider(this.ball, this.paddle, this.onBallHitPaddle, undefined, this);
-    this.physics.add.collider(this.ball, this.targetGroup, this.onBallHitFragment, undefined, this);
-    this.physics.add.overlap(this.ball, this.domGroup, this.onBallHitDomBrick, undefined, this);
 
     this.cursors = this.input.keyboard?.createCursorKeys();
     this.spaceKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
@@ -140,7 +126,7 @@ export class BossCasseSiteScene extends BaseMiniGame {
       if (this.isPopupOpen || this.isExternalPaused) return;
       const inverted = this.time.now < this.glitchInvertUntil;
       const targetX = inverted ? width - pointer.x : pointer.x;
-      this.paddle.x = Phaser.Math.Clamp(targetX, 76, width - 76);
+      this.paddle.x = Phaser.Math.Clamp(targetX, this.paddleWidth / 2 + 4, width - this.paddleWidth / 2 - 4);
     });
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
@@ -179,11 +165,8 @@ export class BossCasseSiteScene extends BaseMiniGame {
         theme,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => this.handleTargetBroken(t),
-      }).skin("holo");
+      });
       target.setScale(0.84);
-
-      this.physics.add.existing(target, true);
-      this.targetGroup.add(target);
       this.registerTarget(target);
     });
   }
@@ -211,13 +194,12 @@ export class BossCasseSiteScene extends BaseMiniGame {
 
       if (y > 460 || y < 0 || x < 0 || x > 960) return;
 
-      const bodyRect = this.add.rectangle(x, y, w, h, 0x06b6d4, 0);
-      this.physics.add.existing(bodyRect, true);
-      this.domGroup.add(bodyRect);
-
       this.domBricks.push({
         element: el,
-        bodyRect,
+        x,
+        y,
+        halfW: w / 2,
+        halfH: h / 2,
         hits: 0,
         broken: false,
       });
@@ -226,64 +208,30 @@ export class BossCasseSiteScene extends BaseMiniGame {
 
   private launchBall(): void {
     this.ballAttached = false;
-    const speed = 370 * this.levelData.difficulty.speedMultiplier;
+    const speed = 385 * this.levelData.difficulty.speedMultiplier;
     const angle = Phaser.Math.DegToRad(-90 + Phaser.Math.Between(-22, 22));
-    const body = this.ball.body as Phaser.Physics.Arcade.Body;
-    body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+    this.ballVx = Math.cos(angle) * speed;
+    this.ballVy = Math.sin(angle) * speed;
     sound.playClick();
   }
 
-  private onBallHitPaddle(
-    ballObj: ArcadeColliderArg,
-    paddleObj: ArcadeColliderArg
-  ): void {
-    const ball = ballObj as Phaser.GameObjects.Arc;
-    const paddle = paddleObj as Phaser.GameObjects.Rectangle;
-    const body = ball.body as Phaser.Physics.Arcade.Body;
-    const diff = Phaser.Math.Clamp((ball.x - paddle.x) / (paddle.width / 2), -0.9, 0.9);
-    const speed = Math.max(360, body.velocity.length());
-    const angle = Phaser.Math.DegToRad(-90 + diff * 55);
-    body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-    sound.playClick();
-  }
-
-  private onBallHitFragment(
-    _ballObj: ArcadeColliderArg,
-    targetObj: ArcadeColliderArg
-  ): void {
-    const target = targetObj as InnovationTarget;
-    if (!target || target.broken) return;
-    const damage = this.time.now < this.doubleDamageUntil ? 2 : 1;
-    target.takeHit(damage);
-  }
-
-  private onBallHitDomBrick(
-    ballObj: ArcadeColliderArg,
-    rectObj: ArcadeColliderArg
-  ): void {
-    const brick = this.domBricks.find((b) => b.bodyRect === rectObj && !b.broken);
-    if (!brick) return;
-
-    const ball = ballObj as Phaser.GameObjects.Arc;
-    const body = ball.body as Phaser.Physics.Arcade.Body;
-
-    // Bounce unless piercing wifi bonus is active
-    if (this.time.now >= this.piercingUntil) {
-      body.setVelocityY(-body.velocity.y);
-    }
-
-    brick.hits += 1;
-    if (brick.hits === 1) {
-      brick.element.classList.add("dom-cracked");
-      sound.playImpact("holo");
-    } else {
-      brick.broken = true;
-      brick.element.classList.remove("dom-cracked");
-      brick.element.classList.add("dom-broken");
-      brick.bodyRect.destroy();
-      sound.playBreak("holo");
-      EventBus.emit("score:add", { points: 15 });
-    }
+  private collideCircleRect(
+    cx: number,
+    cy: number,
+    r: number,
+    rx: number,
+    ry: number,
+    halfW: number,
+    halfH: number
+  ): "x" | "y" | null {
+    const closestX = Phaser.Math.Clamp(cx, rx - halfW, rx + halfW);
+    const closestY = Phaser.Math.Clamp(cy, ry - halfH, ry + halfH);
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    if (dx * dx + dy * dy > r * r) return null;
+    const overlapX = halfW + r - Math.abs(cx - rx);
+    const overlapY = halfH + r - Math.abs(cy - ry);
+    return overlapX < overlapY ? "x" : "y";
   }
 
   private spawnRandomDrop(): void {
@@ -334,11 +282,9 @@ export class BossCasseSiteScene extends BaseMiniGame {
 
   private triggerBossAttack(): void {
     if (this.phaseIndex === 0) {
-      // Glitch rain
       const orb = this.add.circle(Phaser.Math.Between(60, 900), 50, 8, 0xf43f5e, 0.95);
       this.glitchProjectiles.push(orb);
     } else if (this.phaseIndex === 1 && !this.laserBeam) {
-      // Sweeping telegraphed laser
       const targetX = Phaser.Math.Clamp(this.paddle.x + Phaser.Math.Between(-80, 80), 80, 880);
       this.laserBeam = this.add.rectangle(targetX, 270, 14, 540, 0xfacc15, 0.35);
       this.laserTimer = 1100;
@@ -347,23 +293,30 @@ export class BossCasseSiteScene extends BaseMiniGame {
 
   update(_time: number, delta: number): void {
     if (this.isPopupOpen || this.isExternalPaused) return;
-    const dt = delta / 1000;
+    const dt = Math.min(0.05, delta / 1000);
     const now = this.time.now;
 
-    // Paddle width bonus
-    const desiredWidth = now < this.widePaddleUntil ? 210 : 148;
-    if (this.paddle.width !== desiredWidth) {
+    const desiredWidth = now < this.widePaddleUntil ? 210 : 152;
+    if (this.paddleWidth !== desiredWidth) {
+      this.paddleWidth = desiredWidth;
       this.paddle.setSize(desiredWidth, 16);
       this.paddle.displayWidth = desiredWidth;
-      (this.paddle.body as Phaser.Physics.Arcade.Body).setSize(desiredWidth, 16);
     }
 
     const inverted = now < this.glitchInvertUntil;
     const dirSign = inverted ? -1 : 1;
     if (this.cursors?.left.isDown) {
-      this.paddle.x = Phaser.Math.Clamp(this.paddle.x - 560 * dt * dirSign, 76, 960 - 76);
+      this.paddle.x = Phaser.Math.Clamp(
+        this.paddle.x - 560 * dt * dirSign,
+        this.paddleWidth / 2 + 4,
+        960 - this.paddleWidth / 2 - 4
+      );
     } else if (this.cursors?.right.isDown) {
-      this.paddle.x = Phaser.Math.Clamp(this.paddle.x + 560 * dt * dirSign, 76, 960 - 76);
+      this.paddle.x = Phaser.Math.Clamp(
+        this.paddle.x + 560 * dt * dirSign,
+        this.paddleWidth / 2 + 4,
+        960 - this.paddleWidth / 2 - 4
+      );
     }
 
     if (this.ballAttached) {
@@ -373,30 +326,113 @@ export class BossCasseSiteScene extends BaseMiniGame {
         this.launchBall();
       }
     } else {
-      // IA homing assist when bonus active
       if (now < this.homingUntil) {
         const nextTarget = this.targets.find((t) => !t.broken && t.active);
         if (nextTarget) {
-          const body = this.ball.body as Phaser.Physics.Arcade.Body;
           const desiredAngle = Phaser.Math.Angle.Between(this.ball.x, this.ball.y, nextTarget.x, nextTarget.y);
-          const speed = Math.max(360, body.velocity.length());
-          body.setVelocity(
-            Phaser.Math.Linear(body.velocity.x, Math.cos(desiredAngle) * speed, 0.04),
-            Phaser.Math.Linear(body.velocity.y, Math.sin(desiredAngle) * speed, 0.04)
-          );
+          const speed = Math.max(360, Math.hypot(this.ballVx, this.ballVy));
+          this.ballVx = Phaser.Math.Linear(this.ballVx, Math.cos(desiredAngle) * speed, 0.04);
+          this.ballVy = Phaser.Math.Linear(this.ballVy, Math.sin(desiredAngle) * speed, 0.04);
         }
       }
 
-      if (this.ball.y > 548) {
+      const subSteps = 4;
+      const subDt = dt / subSteps;
+      for (let s = 0; s < subSteps; s += 1) {
+        this.ball.x += this.ballVx * subDt;
+        this.ball.y += this.ballVy * subDt;
+
+        if (this.ball.x - this.ballRadius <= 0) {
+          this.ball.x = this.ballRadius;
+          this.ballVx = Math.abs(this.ballVx);
+        } else if (this.ball.x + this.ballRadius >= 960) {
+          this.ball.x = 960 - this.ballRadius;
+          this.ballVx = -Math.abs(this.ballVx);
+        }
+        if (this.ball.y - this.ballRadius <= 0) {
+          this.ball.y = this.ballRadius;
+          this.ballVy = Math.abs(this.ballVy);
+        }
+
+        if (
+          this.ballVy > 0 &&
+          this.collideCircleRect(
+            this.ball.x,
+            this.ball.y,
+            this.ballRadius,
+            this.paddle.x,
+            this.paddle.y,
+            this.paddleWidth / 2,
+            10
+          )
+        ) {
+          const diff = Phaser.Math.Clamp((this.ball.x - this.paddle.x) / (this.paddleWidth / 2), -0.9, 0.9);
+          const speed = Math.max(370, Math.hypot(this.ballVx, this.ballVy));
+          const angle = Phaser.Math.DegToRad(-90 + diff * 55);
+          this.ballVx = Math.cos(angle) * speed;
+          this.ballVy = Math.sin(angle) * speed;
+          this.ball.y = this.paddle.y - 20;
+          sound.playClick();
+        }
+
+        // Core fragment targets (0.84 scale -> 36 x 32 half size)
+        for (const target of this.targets) {
+          if (target.broken || !target.active) continue;
+          const axis = this.collideCircleRect(this.ball.x, this.ball.y, this.ballRadius, target.x, target.y, 36, 32);
+          if (axis && now >= (this.hitCooldownMap.get(target) ?? 0)) {
+            this.hitCooldownMap.set(target, now + 90);
+            if (axis === "x") this.ballVx *= -1;
+            else this.ballVy *= -1;
+            const damage = now < this.doubleDamageUntil ? 2 : 1;
+            target.takeHit(damage);
+            break;
+          }
+        }
+
+        // Real DOM site bricks
+        for (const brick of this.domBricks) {
+          if (brick.broken) continue;
+          const axis = this.collideCircleRect(
+            this.ball.x,
+            this.ball.y,
+            this.ballRadius,
+            brick.x,
+            brick.y,
+            brick.halfW,
+            brick.halfH
+          );
+          if (axis && now >= (this.hitCooldownMap.get(brick) ?? 0)) {
+            this.hitCooldownMap.set(brick, now + 180);
+            if (now >= this.piercingUntil) {
+              if (axis === "x") this.ballVx *= -1;
+              else this.ballVy *= -1;
+            }
+            brick.hits += 1;
+            if (brick.hits === 1) {
+              brick.element.classList.add("dom-cracked");
+              sound.playImpact("holo");
+            } else {
+              brick.broken = true;
+              brick.element.classList.remove("dom-cracked");
+              brick.element.classList.add("dom-broken");
+              sound.playBreak("holo");
+              EventBus.emit("score:add", { points: 15 });
+            }
+            break;
+          }
+        }
+      }
+
+      if (this.ball.y > 552) {
         this.ballAttached = true;
-        (this.ball.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+        this.ballVx = 0;
+        this.ballVy = 0;
         this.ball.x = this.paddle.x;
         this.ball.y = this.paddle.y - 20;
         this.loseLife();
       }
     }
 
-    // Rotate boss phases every 30s
     this.phaseElapsed += delta;
     if (this.phaseElapsed >= 30000) {
       this.phaseElapsed = 0;
@@ -421,13 +457,12 @@ export class BossCasseSiteScene extends BaseMiniGame {
       this.spawnRandomDrop();
     }
 
-    // Glitch projectiles
     for (let i = this.glitchProjectiles.length - 1; i >= 0; i -= 1) {
       const orb = this.glitchProjectiles[i];
       orb.y += 220 * dt;
       if (
         now >= this.invulnerableUntil &&
-        Math.abs(orb.x - this.paddle.x) <= this.paddle.width / 2 + 6 &&
+        Math.abs(orb.x - this.paddle.x) <= this.paddleWidth / 2 + 6 &&
         Math.abs(orb.y - this.paddle.y) <= 16
       ) {
         this.invulnerableUntil = now + 1500;
@@ -442,14 +477,13 @@ export class BossCasseSiteScene extends BaseMiniGame {
       }
     }
 
-    // Telegraphed laser
     if (this.laserBeam) {
       this.laserTimer -= delta;
       if (this.laserTimer <= 0 && this.laserTimer > -450) {
         this.laserBeam.setFillStyle(0xef4444, 0.8);
         if (
           now >= this.invulnerableUntil &&
-          Math.abs(this.laserBeam.x - this.paddle.x) <= this.paddle.width / 2
+          Math.abs(this.laserBeam.x - this.paddle.x) <= this.paddleWidth / 2
         ) {
           this.invulnerableUntil = now + 1500;
           this.loseLife();
@@ -460,12 +494,11 @@ export class BossCasseSiteScene extends BaseMiniGame {
       }
     }
 
-    // Bonus / malus drops
     for (let i = this.drops.length - 1; i >= 0; i -= 1) {
       const d = this.drops[i];
       d.container.y += d.vy * dt;
       if (
-        Math.abs(d.container.x - this.paddle.x) <= this.paddle.width / 2 + 14 &&
+        Math.abs(d.container.x - this.paddle.x) <= this.paddleWidth / 2 + 14 &&
         Math.abs(d.container.y - this.paddle.y) <= 22
       ) {
         this.applyDropEffect(d.kind);

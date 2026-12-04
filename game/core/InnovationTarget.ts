@@ -5,7 +5,16 @@ import type { Innovation, InnovationType } from "@/types/innovation";
 import type { YearTheme } from "@/game/core/themes";
 import { sound } from "@/game/core/sound";
 
-export type TargetSkin = "default" | "pixel" | "ice" | "lab" | "holo";
+export type TargetSkin =
+  | "default"
+  | "pixel"
+  | "glossy"
+  | "voxel"
+  | "flat"
+  | "ice"
+  | "lab"
+  | "glass"
+  | "holo";
 
 export interface InnovationTargetConfig {
   scene: Phaser.Scene;
@@ -30,8 +39,8 @@ export class InnovationTarget extends Phaser.GameObjects.Container {
   private readonly theme: YearTheme;
   private readonly boxWidth = 86;
   private readonly boxHeight = 76;
-  private readonly halo: Phaser.GameObjects.Rectangle;
-  private readonly bodyRect: Phaser.GameObjects.Rectangle;
+  private readonly haloGraphics: Phaser.GameObjects.Graphics;
+  private readonly bodyGraphics: Phaser.GameObjects.Graphics;
   private readonly cracks: Phaser.GameObjects.Graphics;
   private readonly iconText: Phaser.GameObjects.Text;
   private readonly healthBg: Phaser.GameObjects.Rectangle;
@@ -51,36 +60,29 @@ export class InnovationTarget extends Phaser.GameObjects.Container {
     this.theme = config.theme;
     this.onHitCb = config.onHit;
     this.onBreakCb = config.onBreak;
+    this.currentSkin = config.theme.targetSkin ?? "default";
 
-    const haloColor = this.innovationType === "positive" ? 0x10b981 : 0xf43f5e;
-    this.halo = config.scene.add
-      .rectangle(0, 0, this.boxWidth + 8, this.boxHeight + 8)
-      .setStrokeStyle(2, haloColor, 0.45)
-      .setFillStyle(haloColor, 0.08);
-
-    this.bodyRect = config.scene.add
-      .rectangle(0, 0, this.boxWidth, this.boxHeight, 0x22c55e, 0.92)
-      .setStrokeStyle(2, this.theme.primaryHex, 0.95);
-
+    this.haloGraphics = config.scene.add.graphics();
+    this.bodyGraphics = config.scene.add.graphics();
     this.cracks = config.scene.add.graphics();
 
     this.iconText = config.scene.add
       .text(0, -6, this.icone, {
-        fontSize: "30px",
+        fontSize: "28px",
       })
       .setOrigin(0.5);
 
     this.healthBg = config.scene.add
-      .rectangle(0, this.boxHeight / 2 - 9, 58, 5, 0x0f172a, 0.85)
+      .rectangle(0, this.boxHeight / 2 - 10, 54, 5, 0x020617, 0.85)
       .setOrigin(0.5);
 
     this.healthFill = config.scene.add
-      .rectangle(-29, this.boxHeight / 2 - 9, 58, 5, 0x22c55e, 1)
+      .rectangle(-27, this.boxHeight / 2 - 10, 54, 5, 0x22c55e, 1)
       .setOrigin(0, 0.5);
 
     this.add([
-      this.halo,
-      this.bodyRect,
+      this.haloGraphics,
+      this.bodyGraphics,
       this.cracks,
       this.iconText,
       this.healthBg,
@@ -89,22 +91,14 @@ export class InnovationTarget extends Phaser.GameObjects.Container {
 
     this.setSize(this.boxWidth, this.boxHeight);
     this.setInteractive({ useHandCursor: true });
-    this.updateVisualState();
+    this.skin(this.currentSkin);
 
     config.scene.add.existing(this);
   }
 
   skin(variant: TargetSkin): this {
     this.currentSkin = variant;
-    if (variant === "ice") {
-      this.bodyRect.setStrokeStyle(2, 0xe0f2fe, 1);
-    } else if (variant === "holo") {
-      this.bodyRect.setStrokeStyle(2, 0x22d3ee, 1);
-    } else if (variant === "pixel") {
-      this.bodyRect.setStrokeStyle(3, 0xa3e635, 1);
-    } else if (variant === "lab") {
-      this.bodyRect.setStrokeStyle(2, 0x93c5fd, 1);
-    }
+    this.updateVisualState();
     return this;
   }
 
@@ -129,28 +123,144 @@ export class InnovationTarget extends Phaser.GameObjects.Container {
   instantBreak(): void {
     if (this.broken) return;
     this.hits = this.maxHits;
-    this.breakTarget();
+    this.broken = true;
+    sound.playBreak(this.theme.sfx);
+    this.onBreakCb?.(this);
+    this.destroy();
+  }
+
+  private getStateColor(ratio: number): number {
+    if (ratio >= 0.75) return 0xef4444;
+    if (ratio >= 0.5) return 0xf97316;
+    if (ratio >= 0.25) return 0xfacc15;
+    if (this.currentSkin === "ice") return 0x0284c7;
+    if (this.currentSkin === "lab") return 0x0f766e;
+    if (this.currentSkin === "glass") return this.theme.primaryHex;
+    if (this.currentSkin === "holo") return 0x0e7490;
+    if (this.currentSkin === "flat") return this.theme.primaryHex;
+    return this.innovationType === "positive" ? 0x16a34a : 0xe11d48;
   }
 
   private updateVisualState(): void {
     const ratio = this.hits / this.maxHits;
-    let color = 0x22c55e; // green
-    if (ratio >= 0.75) {
-      color = 0xef4444; // red
-    } else if (ratio >= 0.5) {
-      color = 0xf97316; // orange
-    } else if (ratio >= 0.25) {
-      color = 0xfacc15; // yellow
+    const fill = this.getStateColor(ratio);
+    const w = this.boxWidth;
+    const h = this.boxHeight;
+    const hw = w / 2;
+    const hh = h / 2;
+    const haloColor = this.innovationType === "positive" ? 0x10b981 : 0xf43f5e;
+
+    this.haloGraphics.clear();
+    this.bodyGraphics.clear();
+
+    const skin = this.currentSkin;
+    if (skin === "pixel" || skin === "voxel") {
+      // Stepped 8-bit beveled pixel silhouette
+      this.haloGraphics.lineStyle(2, haloColor, 0.55);
+      this.haloGraphics.strokeRect(-hw - 4, -hh - 4, w + 8, h + 8);
+      this.bodyGraphics.fillStyle(fill, 0.94);
+      this.bodyGraphics.fillRect(-hw + 4, -hh, w - 8, h);
+      this.bodyGraphics.fillRect(-hw, -hh + 4, w, h - 8);
+      this.bodyGraphics.lineStyle(3, this.theme.accentHex, 1);
+      this.bodyGraphics.strokeRect(-hw, -hh, w, h);
+      this.bodyGraphics.fillStyle(0xffffff, 0.2);
+      this.bodyGraphics.fillRect(-hw + 4, -hh + 4, w - 8, 5);
+    } else if (skin === "ice") {
+      // Faceted diamond-cut crystal silhouette
+      const pts = [
+        new Phaser.Math.Vector2(-hw + 14, -hh),
+        new Phaser.Math.Vector2(hw - 14, -hh),
+        new Phaser.Math.Vector2(hw, -hh + 14),
+        new Phaser.Math.Vector2(hw, hh - 14),
+        new Phaser.Math.Vector2(hw - 14, hh),
+        new Phaser.Math.Vector2(-hw + 14, hh),
+        new Phaser.Math.Vector2(-hw, hh - 14),
+        new Phaser.Math.Vector2(-hw, -hh + 14),
+      ];
+      this.haloGraphics.lineStyle(2, 0x7dd3fc, 0.45);
+      this.haloGraphics.strokeCircle(0, 0, hw + 5);
+      this.bodyGraphics.fillStyle(fill, 0.88);
+      this.bodyGraphics.fillPoints(pts, true);
+      this.bodyGraphics.lineStyle(2.5, 0xe0f2fe, 0.95);
+      this.bodyGraphics.strokePoints(pts, true);
+      this.bodyGraphics.lineStyle(1.5, 0xffffff, 0.45);
+      this.bodyGraphics.lineBetween(-hw + 12, -hh + 8, -4, hh - 8);
+    } else if (skin === "lab") {
+      // Clinical hexagonal bio-pod with corner scanner ticks
+      const hex = [
+        new Phaser.Math.Vector2(-hw + 12, -hh),
+        new Phaser.Math.Vector2(hw - 12, -hh),
+        new Phaser.Math.Vector2(hw, 0),
+        new Phaser.Math.Vector2(hw - 12, hh),
+        new Phaser.Math.Vector2(-hw + 12, hh),
+        new Phaser.Math.Vector2(-hw, 0),
+      ];
+      this.haloGraphics.lineStyle(1.5, haloColor, 0.6);
+      this.haloGraphics.strokeRoundedRect(-hw - 4, -hh - 4, w + 8, h + 8, 12);
+      this.bodyGraphics.fillStyle(fill, 0.92);
+      this.bodyGraphics.fillPoints(hex, true);
+      this.bodyGraphics.lineStyle(2.5, 0x38bdf8, 0.95);
+      this.bodyGraphics.strokePoints(hex, true);
+    } else if (skin === "glass") {
+      // Spatial frosted rounded glass pod + specular rim
+      this.haloGraphics.fillStyle(this.theme.primaryHex, 0.14);
+      this.haloGraphics.fillRoundedRect(-hw - 5, -hh - 5, w + 10, h + 10, 20);
+      this.haloGraphics.lineStyle(1.5, haloColor, 0.55);
+      this.haloGraphics.strokeRoundedRect(-hw - 5, -hh - 5, w + 10, h + 10, 20);
+      this.bodyGraphics.fillStyle(fill, 0.72);
+      this.bodyGraphics.fillRoundedRect(-hw, -hh, w, h, 16);
+      this.bodyGraphics.fillStyle(0xffffff, 0.22);
+      this.bodyGraphics.fillRoundedRect(-hw + 6, -hh + 4, w - 12, 16, 8);
+      this.bodyGraphics.lineStyle(2, 0xffffff, 0.88);
+      this.bodyGraphics.strokeRoundedRect(-hw, -hh, w, h, 16);
+    } else if (skin === "holo") {
+      // Cyber octagon shield + corner brackets
+      const oct = [
+        new Phaser.Math.Vector2(-hw + 12, -hh),
+        new Phaser.Math.Vector2(hw - 12, -hh),
+        new Phaser.Math.Vector2(hw, -hh + 12),
+        new Phaser.Math.Vector2(hw, hh - 12),
+        new Phaser.Math.Vector2(hw - 12, hh),
+        new Phaser.Math.Vector2(-hw + 12, hh),
+        new Phaser.Math.Vector2(-hw, hh - 12),
+        new Phaser.Math.Vector2(-hw, -hh + 12),
+      ];
+      this.haloGraphics.lineStyle(2, 0xec4899, 0.75);
+      this.haloGraphics.strokePoints(
+        oct.map((p) => new Phaser.Math.Vector2(p.x * 1.09, p.y * 1.09)),
+        true
+      );
+      this.bodyGraphics.fillStyle(fill, 0.8);
+      this.bodyGraphics.fillPoints(oct, true);
+      this.bodyGraphics.lineStyle(2, 0x22d3ee, 1);
+      this.bodyGraphics.strokePoints(oct, true);
+      this.bodyGraphics.fillStyle(0x22d3ee, 0.18);
+      this.bodyGraphics.fillRect(-hw + 14, -hh + 5, w - 28, 10);
+    } else if (skin === "glossy") {
+      // Aqua glossy capsule card with highlight
+      this.haloGraphics.lineStyle(2, haloColor, 0.5);
+      this.haloGraphics.strokeRoundedRect(-hw - 4, -hh - 4, w + 8, h + 8, 18);
+      this.bodyGraphics.fillStyle(fill, 0.94);
+      this.bodyGraphics.fillRoundedRect(-hw, -hh, w, h, 15);
+      this.bodyGraphics.fillStyle(0xffffff, 0.28);
+      this.bodyGraphics.fillRoundedRect(-hw + 5, -hh + 4, w - 10, 18, 10);
+      this.bodyGraphics.lineStyle(2, 0xf8fafc, 0.85);
+      this.bodyGraphics.strokeRoundedRect(-hw, -hh, w, h, 15);
+    } else {
+      // Flat / default chamfered card with clean stroke
+      this.haloGraphics.lineStyle(2, haloColor, 0.5);
+      this.haloGraphics.strokeRoundedRect(-hw - 4, -hh - 4, w + 8, h + 8, 12);
+      this.bodyGraphics.fillStyle(fill, 0.92);
+      this.bodyGraphics.fillRoundedRect(-hw, -hh, w, h, 10);
+      this.bodyGraphics.fillStyle(this.theme.accentHex, 0.85);
+      this.bodyGraphics.fillRect(-hw, -hh + 10, 5, h - 20);
+      this.bodyGraphics.lineStyle(2, 0xffffff, 0.75);
+      this.bodyGraphics.strokeRoundedRect(-hw, -hh, w, h, 10);
     }
 
-    if (this.currentSkin === "ice" && ratio === 0) {
-      color = 0x38bdf8;
-    }
-
-    this.bodyRect.setFillStyle(color, 0.9);
     const hpRatio = Math.max(0, 1 - ratio);
-    this.healthFill.width = 58 * hpRatio;
-    this.healthFill.setFillStyle(color, 1);
+    this.healthFill.width = 54 * hpRatio;
+    this.healthFill.setFillStyle(fill === 0x0f766e || fill === 0x0284c7 ? 0x38bdf8 : fill, 1);
 
     this.drawCracks(ratio);
   }
@@ -159,7 +269,7 @@ export class InnovationTarget extends Phaser.GameObjects.Container {
     this.cracks.clear();
     if (ratio <= 0) return;
 
-    this.cracks.lineStyle(2, 0x0f172a, 0.85);
+    this.cracks.lineStyle(2.2, 0x020617, 0.9);
     const steps = Math.ceil(ratio * 4);
 
     if (steps >= 1) {
@@ -193,57 +303,34 @@ export class InnovationTarget extends Phaser.GameObjects.Container {
   }
 
   private playShake(): void {
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || !this.scene?.tweens) return;
-
-    const originX = this.x;
+    const ox = this.x;
     this.scene.tweens.add({
       targets: this,
-      x: originX + 5,
-      duration: 38,
+      x: ox + 5,
+      duration: 45,
       yoyo: true,
       repeat: 2,
       onComplete: () => {
-        if (this.active) {
-          this.x = originX;
-        }
+        if (this.active) this.x = ox;
       },
     });
   }
 
   private breakTarget(): void {
+    if (this.broken) return;
     this.broken = true;
     sound.playBreak(this.theme.sfx);
-    this.spawnExplosion();
-    this.onBreakCb?.(this);
-    this.destroy();
-  }
 
-  private spawnExplosion(): void {
-    if (!this.scene) return;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const count = reduced ? 4 : 12;
-    const colors = this.theme.particles;
-
-    for (let i = 0; i < count; i += 1) {
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-      const dist = 30 + Math.random() * 45;
-      const color = colors[i % colors.length];
-      const dot = this.scene.add.circle(this.x, this.y, 4 + Math.random() * 3, color, 1);
-      this.scene.tweens.add({
-        targets: dot,
-        x: this.x + Math.cos(angle) * dist,
-        y: this.y + Math.sin(angle) * dist,
-        alpha: 0,
-        scale: 0.2,
-        duration: 360,
-        ease: "Cubic.easeOut",
-        onComplete: () => dot.destroy(),
-      });
-    }
+    this.scene.tweens.add({
+      targets: this,
+      scaleX: 1.25,
+      scaleY: 1.25,
+      alpha: 0,
+      duration: 240,
+      onComplete: () => {
+        this.onBreakCb?.(this);
+        this.destroy();
+      },
+    });
   }
 }

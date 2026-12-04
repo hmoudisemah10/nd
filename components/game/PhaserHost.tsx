@@ -22,27 +22,28 @@ export default function PhaserHost({
   demoMode,
 }: PhaserHostProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const yearDataRef = useRef<YearData>(yearData);
+
+  useEffect(() => {
+    yearDataRef.current = yearData;
+  }, [yearData]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const theme = getTheme(yearData.annee, yearData.theme);
-    const difficulty = getDifficulty(yearData.annee);
-    const { SceneClass, key } = getSceneForGame(yearData.jeu);
-    const isBoss = yearData.jeu === "casse-briques-boss";
-
-    const useMatter =
-      yearData.jeu === "lance-pierre" ||
-      yearData.jeu === "demolition" ||
-      yearData.jeu === "fusee";
+    const currentYearData = yearDataRef.current;
+    const theme = getTheme(currentYearData.annee, currentYearData.theme);
+    const difficulty = getDifficulty(currentYearData.annee);
+    const { SceneClass, key } = getSceneForGame(currentYearData.jeu);
+    const isBoss = currentYearData.jeu === "casse-briques-boss";
 
     const initData: SceneInitData = {
-      annee: yearData.annee,
-      innovations: yearData.innovations,
+      annee: currentYearData.annee,
+      innovations: currentYearData.innovations,
       theme,
       difficulty,
-      variant: yearData.theme,
+      variant: currentYearData.theme,
       infiniteLives,
       demoMode,
     };
@@ -58,15 +59,10 @@ export default function PhaserHost({
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
       },
-      physics: useMatter
-        ? {
-            default: "matter",
-            matter: { gravity: { x: 0, y: 1 } },
-          }
-        : {
-            default: "arcade",
-            arcade: { gravity: { x: 0, y: 0 }, debug: false },
-          },
+      physics: {
+        default: "arcade",
+        arcade: { gravity: { x: 0, y: 0 }, debug: false },
+      },
       scene: [],
       callbacks: {
         postBoot: (bootedGame) => {
@@ -78,15 +74,17 @@ export default function PhaserHost({
     return () => {
       game.destroy(true);
     };
-  }, [yearData, runKey, infiniteLives, demoMode]);
+  }, [yearData.annee, yearData.jeu, runKey, infiniteLives, demoMode]);
 
   const isBoss = yearData.jeu === "casse-briques-boss";
+  const theme = getTheme(yearData.annee, yearData.theme);
 
   return (
     <div
       ref={containerRef}
-      className={`aspect-video w-full overflow-hidden rounded-2xl ${
-        isBoss ? "bg-transparent" : "border border-white/15 bg-slate-950 shadow-2xl"
+      style={{ backgroundColor: isBoss ? "transparent" : theme.background }}
+      className={`aspect-video w-full overflow-hidden transition-all duration-300 ${
+        isBoss ? "rounded-2xl bg-transparent" : theme.canvasFrameClass
       }`}
     />
   );

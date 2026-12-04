@@ -3,9 +3,31 @@
 :root {
   --font-inter: "Inter", system-ui, sans-serif;
   --font-press-start: "Press Start 2P", monospace;
-  --font-baloo: "Baloo 2", sans-serif;
+  --font-lato: "Lato", sans-serif;
+  --font-varela-round: "Varela Round", sans-serif;
+  --font-pixelify-sans: "Pixelify Sans", monospace;
+  --font-lora: "Lora", serif;
+  --font-kalam: "Kalam", cursive;
+  --font-quicksand: "Quicksand", sans-serif;
+  --font-open-sans: "Open Sans", sans-serif;
+  --font-roboto: "Roboto", sans-serif;
+  --font-rajdhani: "Rajdhani", sans-serif;
+  --font-montserrat: "Montserrat", sans-serif;
+  --font-bangers: "Bangers", display;
+  --font-nunito: "Nunito", sans-serif;
+  --font-source-sans-3: "Source Sans 3", sans-serif;
+  --font-space-grotesk: "Space Grotesk", sans-serif;
   --font-poppins: "Poppins", sans-serif;
+  --font-exo-2: "Exo 2", sans-serif;
+  --font-jetbrains-mono: "JetBrains Mono", monospace;
+  --font-barlow-condensed: "Barlow Condensed", sans-serif;
+  --font-barlow: "Barlow", sans-serif;
+  --font-outfit: "Outfit", sans-serif;
+  --font-manrope: "Manrope", sans-serif;
   --font-orbitron: "Orbitron", sans-serif;
+  --font-vt323: "VT323", monospace;
+  --font-ibm-mono: "IBM Plex Mono", monospace;
+  --font-baloo: "Baloo 2", sans-serif;
 }
 
 body {
@@ -15,30 +37,172 @@ body {
   min-height: 100vh;
 }
 
-/* Theme classes for HUD & Popups */
-.theme-2006 {
-  font-family: var(--font-press-start), monospace;
+/* =========================================================
+   22-YEAR ERA TYPOGRAPHY CLASSES (2006 -> 2027)
+   ========================================================= */
+
+.font-era-2006 { font-family: var(--font-press-start), monospace; letter-spacing: -0.02em; }
+.font-era-2007 { font-family: var(--font-lato), sans-serif; }
+.font-era-2008 { font-family: var(--font-varela-round), sans-serif; }
+.font-era-2009 { font-family: var(--font-pixelify-sans), monospace; }
+.font-era-2010 { font-family: var(--font-lora), serif; }
+.font-era-2010-hand { font-family: var(--font-kalam), cursive; }
+.font-era-2011 { font-family: var(--font-quicksand), sans-serif; }
+.font-era-2012 { font-family: var(--font-open-sans), sans-serif; }
+.font-era-2013 { font-family: var(--font-lato), sans-serif; font-weight: 300; }
+.font-era-2014 { font-family: var(--font-roboto), sans-serif; }
+.font-era-2015 { font-family: var(--font-rajdhani), sans-serif; }
+.font-era-2016 { font-family: var(--font-montserrat), sans-serif; }
+.font-era-2017 { font-family: var(--font-nunito), sans-serif; }
+.font-era-2017-title { font-family: var(--font-bangers), sans-serif; letter-spacing: 0.04em; }
+.font-era-2018 { font-family: var(--font-source-sans-3), sans-serif; }
+.font-era-2019 { font-family: var(--font-space-grotesk), sans-serif; }
+.font-era-2020 { font-family: var(--font-poppins), sans-serif; }
+.font-era-2021 { font-family: var(--font-exo-2), sans-serif; }
+.font-era-2022 { font-family: var(--font-inter), sans-serif; }
+.font-era-2022-mono { font-family: var(--font-jetbrains-mono), monospace; }
+.font-era-2023 { font-family: var(--font-inter), sans-serif; }
+.font-era-2024 { font-family: var(--font-barlow), sans-serif; }
+.font-era-2024-num { font-family: var(--font-barlow-condensed), sans-serif; }
+.font-era-2025 { font-family: var(--font-outfit), sans-serif; }
+.font-era-2026 { font-family: var(--font-manrope), sans-serif; }
+.font-era-2027 { font-family: var(--font-orbitron), sans-serif; letter-spacing: 0.03em; }
+
+/* Backward-compatible font utility aliases */
+.font-era-pixel { font-family: var(--font-press-start), monospace; }
+.font-era-crt { font-family: var(--font-vt323), monospace; }
+.font-era-glossy { font-family: var(--font-nunito), sans-serif; }
+.font-era-terminal { font-family: var(--font-ibm-mono), monospace; }
+.font-era-polaroid { font-family: var(--font-kalam), cursive; }
+.font-era-playful { font-family: var(--font-baloo), sans-serif; }
+.font-era-flat { font-family: var(--font-poppins), sans-serif; }
+.font-era-arcade { font-family: var(--font-bangers), var(--font-poppins), sans-serif; }
+.font-era-space { font-family: var(--font-space-grotesk), sans-serif; }
+.font-era-code { font-family: var(--font-jetbrains-mono), monospace; }
+.font-era-glass { font-family: var(--font-outfit), sans-serif; }
+.font-era-holo { font-family: var(--font-orbitron), sans-serif; }
+
+/* =========================================================
+   SURFACE TEXTURES & ERA CHROME
+   ========================================================= */
+
+/* 2006 CRT scanlines (every 3px) & Win95 bevel */
+.crt-scanlines-3px {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.42) 0px,
+    rgba(0, 0, 0, 0.42) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 }
 
-.theme-2014 {
-  font-family: var(--font-baloo), sans-serif;
+.win95-bevel {
+  background-color: #c0c0c0;
+  color: #111111;
+  border-top: 3px solid #ffffff;
+  border-left: 3px solid #ffffff;
+  border-right: 3px solid #404040;
+  border-bottom: 3px solid #404040;
+  box-shadow: 0 0 0 1px #000000, 8px 8px 0 rgba(0, 0, 0, 0.75);
 }
 
-.theme-2020 {
-  font-family: var(--font-poppins), sans-serif;
+.win95-btn {
+  background-color: #c0c0c0;
+  color: #111111;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+}
+.win95-btn:active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
 }
 
-.theme-2027 {
-  font-family: var(--font-orbitron), sans-serif;
+/* 2007 Aqua brushed metal & pinstripe */
+.aqua-pinstripes {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #f4f6f9 0px,
+    #f4f6f9 2px,
+    #e9edf2 2px,
+    #e9edf2 4px
+  );
 }
 
-@keyframes scanlineMove {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 0 100%;
-  }
+.aqua-brushed-metal {
+  background: linear-gradient(180deg, #eceeef 0%, #d4d7dc 48%, #b9bcc2 100%);
+  border-bottom: 1px solid #8a8f98;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+/* 2008 Web 2.0 diagonal stripes */
+.web20-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #f7fbe9 0px,
+    #f7fbe9 12px,
+    #eef6d6 12px,
+    #eef6d6 24px
+  );
+}
+
+/* 2010 Dark leather grain + gold dashed stitching */
+.leather-bg {
+  background-color: #4a2f1c;
+  background-image: radial-gradient(rgba(255, 210, 122, 0.06) 1px, transparent 0);
+  background-size: 8px 8px;
+}
+
+/* 2011 Dark linen weave */
+.linen-bg {
+  background-color: #1e1b24;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
+}
+
+/* 2020 Neomorphism dual shadows */
+.neomorph-surface {
+  background-color: #e4e9f0;
+  color: #44506a;
+}
+
+.neomorph-raised {
+  background-color: #e4e9f0;
+  box-shadow: 6px 6px 14px #c2c8d1, -6px -6px 14px #ffffff;
+}
+
+.neomorph-inset {
+  background-color: #e4e9f0;
+  box-shadow: inset 4px 4px 8px #c2c8d1, inset -4px -4px 8px #ffffff;
+}
+
+/* 2026 Liquid Glass capsule */
+.liquid-glass-capsule {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 250, 248, 0.56) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(10, 122, 106, 0.14),
+    0 12px 30px rgba(10, 122, 106, 0.14);
+}
+
+/* 2027 Hologram grid + chromatic glitch */
+.holo-grid-bg {
+  background-color: #05030d;
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 240, 255, 0.09) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.glitch-title {
+  text-shadow: -2px 0 #00f0ff, 2px 0 #ff2bd6;
 }
 
 .scanlines {
@@ -52,15 +216,15 @@ body {
 }
 
 .dom-cracked {
-  outline: 2px dashed rgba(236, 72, 153, 0.85);
-  box-shadow: inset 0 0 18px rgba(236, 72, 153, 0.35);
-  transform: rotate(-1.2deg);
+  outline: 2px dashed #ff2bd6;
+  box-shadow: inset 0 0 18px rgba(255, 43, 214, 0.45);
+  transform: rotate(-1.6deg);
   transition: transform 0.15s ease, opacity 0.2s ease;
 }
 
 .dom-broken {
-  opacity: 0.12 !important;
-  transform: translateY(22px) rotate(5deg) scale(0.92);
+  opacity: 0.14 !important;
+  transform: translateY(24px) rotate(6deg) scale(0.92);
   filter: grayscale(1);
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
@@ -70,21 +234,14 @@ body {
   transform: none !important;
   filter: none !important;
   outline: none !important;
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
   transition: all 0.6s ease;
 }
 
 @keyframes glitchFlash {
-  0%,
-  100% {
-    filter: none;
-  }
-  25% {
-    filter: hue-rotate(40deg) contrast(1.2);
-  }
-  50% {
-    filter: invert(0.12);
-  }
+  0%, 100% { filter: none; }
+  25% { filter: hue-rotate(40deg) contrast(1.2); }
+  50% { filter: invert(0.12); }
 }
 
 .glitch-transition {

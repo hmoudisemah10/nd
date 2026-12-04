@@ -15,6 +15,7 @@
   "dependencies": {
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
+    "lucide-react": "^1.87.0",
     "next": "latest",
     "phaser": "latest",
     "react": "latest",

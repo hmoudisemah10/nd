@@ -82,8 +82,8 @@ function PlayController({
 
   useEffect(() => {
     let active = true;
-    loadDatasetFromSupabaseWithFallback().then(({ dataset: loaded }) => {
-      if (active) {
+    loadDatasetFromSupabaseWithFallback().then(({ dataset: loaded, source }) => {
+      if (active && source === "supabase") {
         setDataset(loaded);
       }
     });
@@ -247,21 +247,29 @@ function PlayController({
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
+      const isTypingGame = yearData.jeu === "frappe-clavier" || yearData.annee === 2025;
       const key = e.key.toLowerCase();
-      if (key === "p" || e.key === "Escape") {
+      if (e.key === "Escape" || (key === "p" && !isTypingGame)) {
         e.preventDefault();
         handleTogglePause();
-      } else if (key === "m") {
+      } else if (key === "m" && !isTypingGame) {
         e.preventDefault();
         handleToggleMute();
-      } else if (key === "n" && demoMode) {
+      } else if (key === "n" && demoMode && !isTypingGame) {
         e.preventDefault();
         handleBreakNextDemo();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [demoMode, handleTogglePause, handleToggleMute, handleBreakNextDemo]);
+  }, [
+    yearData.jeu,
+    yearData.annee,
+    demoMode,
+    handleTogglePause,
+    handleToggleMute,
+    handleBreakNextDemo,
+  ]);
 
   const handleContinuePopup = useCallback(() => {
     const closedId = activePopupInnovation?.id;
@@ -301,6 +309,10 @@ function PlayController({
     [demoMode, pseudo, currentYear, timeRemaining, startedAt, completeLevelSuccess, failLevel]
   );
 
+  const handleCloseIntro = useCallback(() => {
+    setIntroOpen(false);
+  }, []);
+
   const handleRestartYear = useCallback(() => {
     restartYear();
     setActivePopupInnovation(null);
@@ -325,8 +337,15 @@ function PlayController({
     setRunKey((k) => k + 1);
   }, [startNewGame]);
 
+  const isLight = theme.tone === "light";
+
   return (
-    <div className="min-h-screen bg-slate-950 px-4 py-4 text-slate-100 md:px-6">
+    <div
+      className={`min-h-screen px-4 py-4 transition-all duration-500 md:px-6 ${theme.cssClass} ${
+        isLight ? "text-slate-900" : "text-slate-100"
+      }`}
+      style={{ background: theme.pageBackground }}
+    >
       <div className="mx-auto flex max-w-5xl flex-col gap-4">
         <Hud
           year={yearData.annee}
@@ -346,7 +365,13 @@ function PlayController({
           onBreakNextDemo={demoMode ? handleBreakNextDemo : undefined}
         />
 
-        <p className="rounded-xl border border-amber-400/20 bg-amber-500/10 px-3 py-2 text-center text-xs text-amber-200 md:hidden">
+        <p
+          className={`rounded-xl border px-3 py-2 text-center text-xs md:hidden ${
+            isLight
+              ? "border-amber-600/30 bg-amber-500/15 text-amber-950"
+              : "border-amber-400/20 bg-amber-500/10 text-amber-200"
+          }`}
+        >
           Astuce : l&apos;expérience est optimisée sur ordinateur (certains jeux utilisent le clavier).
         </p>
 
@@ -381,7 +406,12 @@ function PlayController({
               demoMode={demoMode}
             />
           ) : (
-            <div className="flex aspect-video w-full items-center justify-center rounded-2xl border border-white/15 bg-slate-900/70 text-sm text-slate-400">
+            <div
+              style={{ backgroundColor: theme.background }}
+              className={`flex aspect-video w-full items-center justify-center text-sm ${
+                isLight ? "text-slate-600" : "text-slate-300"
+              } ${theme.canvasFrameClass}`}
+            >
               Préparation de l&apos;année {yearData.annee}...
             </div>
           )}
@@ -392,7 +422,7 @@ function PlayController({
         <LevelIntro
           yearData={yearData}
           theme={theme}
-          onStart={() => setIntroOpen(false)}
+          onStart={handleCloseIntro}
         />
       )}
 

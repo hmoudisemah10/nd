@@ -74,87 +74,117 @@ PHASE 2 — SUPABASE
 ---------------------------------------------------------------------
 PHASE 3 — JEUX PRIORITAIRES (DÉMO)
 ---------------------------------------------------------------------
-[ ] 3.01  2006 — casse-briques (pixel art + tutoriel)
-[ ] 3.02  TEST 2006
-[ ] 3.03  2014 — pic-a-glace (timing, glaçons, bonus seau-glace)
-[ ] 3.04  TEST 2014
-[ ] 3.05  2020 — defense-antivirus (tower defense, caisses-innovations, confinement, cloud)
-[ ] 3.06  TEST 2020
-[ ] 3.07  Ajouter data-breakable sur au moins 10 éléments de la page d'accueil
-[ ] 3.08  2027 — casse-briques-boss (Casse-Site, cœur de l'IA, phases, reconstruction du site)
-[ ] 3.09  TEST 2027
-[ ] 3.10  CasseSiteEntry : bouton sur le site national
-[ ] 3.11  Easter egg code Konami
-[ ] 3.12  Menu /casse-site (Jouer, Continuer, Classement, Frise, Mode démo, pseudo)
-[ ] 3.13  TEST : parcours complet depuis le site national
+[x] 3.01  2006 — casse-briques (pixel art + tutoriel)
+[x] 3.02  TEST 2006
+[x] 3.03  2014 — pic-a-glace (timing, glaçons, bonus seau-glace)
+[x] 3.04  TEST 2014
+[x] 3.05  2020 — defense-antivirus (tower defense, caisses-innovations, confinement, cloud)
+[x] 3.06  TEST 2020
+[x] 3.07  Ajouter data-breakable sur au moins 10 éléments de la page d'accueil
+[x] 3.08  2027 — casse-briques-boss (Casse-Site, cœur de l'IA, phases, reconstruction du site)
+[x] 3.09  TEST 2027
+[x] 3.10  CasseSiteEntry : bouton sur le site national
+[x] 3.11  Easter egg code Konami
+[x] 3.12  Menu /casse-site (Jouer, Continuer, Classement, Frise, Mode démo, pseudo)
+[x] 3.13  TEST : parcours complet depuis le site national
 
 ---------------------------------------------------------------------
 PHASE 4 — AUTRES JEUX
 ---------------------------------------------------------------------
-[ ] 4.01  tranche-tout — 2007 (écrans tactiles, appel-entrant)
-[ ] 4.02  tranche-tout — 2013 (flat design)
-[ ] 4.03  TEST tranche-tout
-[ ] 4.04  lance-pierre — 2008 (coffres-forts, krach)
-[ ] 4.05  lance-pierre — 2016 (carte GPS, capsules, ia)
-[ ] 4.06  TEST lance-pierre
-[ ] 4.07  demolition — 2009 (blocs enchaînés, 4g)
-[ ] 4.08  demolition — 2026 (immeubles de verre, bug-glitch)
-[ ] 4.09  TEST demolition
-[ ] 4.10  viseur — 2010 (appareil photo, flash)
-[ ] 4.11  viseur — 2021 (James Webb, infrarouge)
-[ ] 4.12  TEST viseur
-[ ] 4.13  invasion-cookies — 2018 (vaisseaux-mères, bannière cookies)
-[ ] 4.14  TEST invasion-cookies
-[ ] 4.15  frappe-clavier — 2022 (bulles de chat, hallucination)
-[ ] 4.16  TEST frappe-clavier
-[ ] 4.17  golf-gravitationnel — 2019 (trou noir, 5g)
-[ ] 4.18  TEST golf-gravitationnel
-[ ] 4.19  fusee — 2015 (barge, carburant)
-[ ] 4.20  fusee — 2024 (tour, carburant)
-[ ] 4.21  TEST fusee
-[ ] 4.22  crie-pour-casser — 2011 (micro + fallback Espace, echo)
-[ ] 4.23  crie-pour-casser — 2025 (mot-clé vocal + fallback clavier, ia)
-[ ] 4.24  TEST crie-pour-casser
-[ ] 4.25  laser-miroirs — 2012 (Mars, wifi, tempête de sable)
-[ ] 4.26  TEST laser-miroirs
-[ ] 4.27  battle-royale — 2017 (robots-chefs, zone, munitions-or)
-[ ] 4.28  TEST battle-royale
-[ ] 4.29  gestes-magiques — 2023 ($1 Unistroke Recognizer)
-[ ] 4.30  TEST gestes-magiques
-[ ] 4.31  Compléter les thèmes visuels des 22 années
-[ ] 4.32  TEST : les 22 années sont jouables du début à la fin
+[x] 4.01  tranche-tout — 2007 (écrans tactiles, appel-entrant)
+[x] 4.02  tranche-tout — 2013 (flat design)
+[x] 4.03  TEST tranche-tout
+[x] 4.04  lance-pierre — 2008 (coffres-forts, krach)
+[x] 4.05  lance-pierre — 2016 (carte GPS, capsules, ia)
+[x] 4.06  TEST lance-pierre
+[x] 4.07  demolition — 2009 (blocs enchaînés, 4g)
+[x] 4.08  demolition — 2026 (immeubles de verre, bug-glitch)
+[x] 4.09  TEST demolition
+[x] 4.10  viseur — 2010 (appareil photo, flash)
+[x] 4.11  viseur — 2021 (James Webb, infrarouge)
+[x] 4.12  TEST viseur
+[x] 4.13  invasion-cookies — 2018 (vaisseaux-mères, bannière cookies)
+[x] 4.14  TEST invasion-cookies
+[x] 4.15  frappe-clavier — 2022 (bulles de chat, hallucination)
+[x] 4.16  TEST frappe-clavier
+[x] 4.17  golf-gravitationnel — 2019 (trou noir, 5g)
+[x] 4.18  TEST golf-gravitationnel
+[x] 4.19  fusee — 2015 (barge, carburant)
+[x] 4.20  fusee — 2024 (tour, carburant)
+[x] 4.21  TEST fusee
+[x] 4.22  crie-pour-casser — 2011 (micro + fallback Espace, echo)
+[x] 4.23  crie-pour-casser — 2025 (mot-clé vocal + fallback clavier, ia)
+[x] 4.24  TEST crie-pour-casser
+[x] 4.25  laser-miroirs — 2012 (Mars, wifi, tempête de sable)
+[x] 4.26  TEST laser-miroirs
+[x] 4.27  battle-royale — 2017 (robots-chefs, zone, munitions-or)
+[x] 4.28  TEST battle-royale
+[x] 4.29  gestes-magiques — 2023 ($1 Unistroke Recognizer)
+[x] 4.30  TEST gestes-magiques
+[x] 4.31  Compléter les thèmes visuels des 22 années
+[x] 4.32  TEST : les 22 années sont jouables du début à la fin
 
 ---------------------------------------------------------------------
 PHASE 5 — FINITIONS
 ---------------------------------------------------------------------
-[ ] 5.01  Bonus/malus de toutes les années vérifiés
-[ ] 5.02  Page frise /casse-site/frise (débloquées + silhouettes, filtre +/-)
-[ ] 5.03  Page classement /casse-site/classement
-[ ] 5.04  Sons pour chaque thème
-[ ] 5.05  Animations de transition entre années (rembobinage en cas d'échec)
-[ ] 5.06  Accessibilité (prefers-reduced-motion, clavier, contraste)
-[ ] 5.07  Responsive + message mobile
-[ ] 5.08  Vérifier l'absence de fuites mémoire entre scènes
-[ ] 5.09  ESLint sans erreur
-[ ] 5.09b Vérifier les 5 règles de compatibilité Vercel du prompt (§2) : pas d'output export, Phaser client only, pas de route API, micro après clic + fallback, engines + .nvmrc
-[ ] 5.10  npm run build sans erreur
-[ ] 5.11  README complet
-[ ] 5.12  Accès Vercel : MCP Vercel disponible, sinon VERCEL_TOKEN / npx vercel login (demander UNE fois si absent)
-[ ] 5.13  Lier le projet Vercel et ajouter les variables d'environnement (production + preview)
-[ ] 5.14  Déployer en production (npx vercel --prod)
-[ ] 5.15  TEST FINAL sur l'URL de production (navigateur intégré) + URL ajoutée au README
-[ ] 5.16  Répétition de la démo de 5 minutes (mode démo : 2006 -> 2014 -> 2020 -> 2027)
+[x] 5.01  Bonus/malus de toutes les années vérifiés
+[x] 5.02  Page frise /casse-site/frise (débloquées + silhouettes, filtre +/-)
+[x] 5.03  Page classement /casse-site/classement
+[x] 5.04  Sons pour chaque thème
+[x] 5.05  Animations de transition entre années (rembobinage en cas d'échec)
+[x] 5.06  Accessibilité (prefers-reduced-motion, clavier, contraste)
+[x] 5.07  Responsive + message mobile
+[x] 5.08  Vérifier l'absence de fuites mémoire entre scènes
+[x] 5.09  ESLint sans erreur
+[x] 5.09b Vérifier les 5 règles de compatibilité Vercel du prompt (§2) : pas d'output export, Phaser client only, pas de route API, micro après clic + fallback, engines + .nvmrc
+[x] 5.10  npm run build sans erreur
+[x] 5.11  README complet
+[x] 5.12  Accès Vercel : MCP Vercel disponible, sinon VERCEL_TOKEN / npx vercel login (demander UNE fois si absent)
+[x] 5.13  Lier le projet Vercel et ajouter les variables d'environnement (production + preview)
+[x] 5.14  Déployer en production (npx vercel --prod)
+[x] 5.15  TEST FINAL sur l'URL de production (navigateur intégré) + URL ajoutée au README
+[x] 5.16  Répétition de la démo de 5 minutes (mode démo : 2006 -> 2014 -> 2020 -> 2027)
+
+---------------------------------------------------------------------
+PHASE 6 — REFONTE DESIGN
+---------------------------------------------------------------------
+[x] 6.00  Installer lucide-react, créer game/core/icons.ts (correspondance 117 innovations -> icône Lucide) et rendu SVG Lucide -> textures Phaser + polices next/font/google
+[~] 6.01  2006 — Arcade CRT (casse-briques)
+[ ] 6.02  2007 — Aqua glossy (tranche-tout)
+[ ] 6.03  2008 — Web 2.0 (lance-pierre)
+[ ] 6.04  2009 — Voxels (démolition)
+[ ] 6.05  2010 — Skeuomorphisme (viseur photo)
+[ ] 6.06  2011 — Lin sombre & voix (crie pour casser)
+[ ] 6.07  2012 — Metro sur Mars (laser et miroirs)
+[ ] 6.08  2013 — Flat iOS 7 (tranche-tout)
+[ ] 6.09  2014 — Material Design (pic à glace)
+[ ] 6.10  2015 — Flat long shadow (fusée)
+[ ] 6.11  2016 — Carte GPS (lance-pierre)
+[ ] 6.12  2017 — Cartoon & dégradés (battle royale)
+[ ] 6.13  2018 — RGPD (invasion de cookies)
+[ ] 6.14  2019 — Dark mode (golf gravitationnel)
+[ ] 6.15  2020 — Néomorphisme (défense anti-virus)
+[ ] 6.16  2021 — Glassmorphism (viseur James Webb)
+[ ] 6.17  2022 — Chat IA (frappe au clavier)
+[ ] 6.18  2023 — Verre spatial (gestes magiques)
+[ ] 6.19  2024 — Bento industriel (fusée Starship)
+[ ] 6.20  2025 — Aurora IA (crie pour casser)
+[ ] 6.21  2026 — Liquid Glass (démolition)
+[ ] 6.22  2027 — Hologramme (boss final Casse-Site)
+[ ] 6.23  Vérifier visuellement les 22 années contre le PDF (captures navigateur + test gameplay casser/popup/question)
+[ ] 6.24  npm run lint et npm run build sans erreur
 
 ---------------------------------------------------------------------
 AVANCEMENT (à mettre à jour après chaque tâche)
 ---------------------------------------------------------------------
 Phase 1 : 26 / 26
 Phase 2 : 19 / 19
-Phase 3 : 0 / 13
-Phase 4 : 0 / 32
-Phase 5 : 0 / 17
-TOTAL   : 45 / 107
+Phase 3 : 13 / 13
+Phase 4 : 32 / 32
+Phase 5 : 17 / 17
+Phase 6 : 1 / 25
+TOTAL   : 108 / 132
 
-Dernière tâche terminée : 2.19
-Prochaine tâche         : 3.01
-Notes / problèmes       : Phases 1 et 2 validées en Chrome headless (en ligne + hors ligne), lint et build Next.js 16.5.0 OK.
+Dernière tâche terminée : 6.00
+Prochaine tâche         : 6.01
+Notes / problèmes       : Refonte design des 22 années en cours (aucun déploiement).

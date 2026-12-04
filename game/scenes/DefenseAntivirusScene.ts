@@ -93,30 +93,40 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     this.drawLabGrid();
     this.markPathCells();
 
-    this.budgetText = this.add.text(
-      20,
-      16,
-      `Budget : ${this.budget} 💉 (50/tour) • Cliquez une case libre pour poser un vaccin`,
-      {
-        fontSize: "14px",
-        color: "#dbeafe",
+    this.budgetText = this.add
+      .text(20, 12, `Budget : ${this.budget} 💉 (50/tour) • Clic case = vaccin`, {
+        fontFamily: theme.canvasFont,
+        fontSize: "13px",
+        color: "#e0f2fe",
         fontStyle: "bold",
-      }
-    );
+        backgroundColor: "rgba(2, 6, 23, 0.78)",
+        padding: { x: 10, y: 4 },
+      })
+      .setDepth(20);
 
     this.add
-      .text(940, 16, `${annee} • ${theme.ambiance}`, {
+      .text(940, 12, `${annee} • ${theme.eraLabel}`, {
+        fontFamily: theme.canvasFont,
         fontSize: "13px",
-        color: "#60a5fa",
+        color: theme.primary,
+        fontStyle: "bold",
+        backgroundColor: "rgba(2, 6, 23, 0.78)",
+        padding: { x: 10, y: 4 },
       })
-      .setOrigin(1, 0);
+      .setOrigin(1, 0)
+      .setDepth(20);
 
     this.statusBanner = this.add
       .text(480, 515, "Protégez l'hôpital 🏥 à droite ! Cassez les caisses-innovations des boss.", {
-        fontSize: "13px",
-        color: "#93c5fd",
+        fontFamily: theme.canvasFont,
+        fontSize: "12px",
+        color: "#a7f3d0",
+        fontStyle: "bold",
+        backgroundColor: "rgba(2, 6, 23, 0.78)",
+        padding: { x: 10, y: 4 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(20);
 
     // Hospital goal
     this.add
@@ -181,7 +191,9 @@ export class DefenseAntivirusScene extends BaseMiniGame {
   private tryPlaceTower(px: number, py: number): void {
     if (this.time.now < this.confinementUntil) {
       sound.playFail();
-      this.statusBanner.setText("🔒 CONFINEMENT actif ! Impossible de poser une tour.").setColor("#fca5a5");
+      this.statusBanner
+        .setText("🔒 CONFINEMENT actif ! Impossible de poser une tour.")
+        .setColor(this.levelData.theme.tone === "light" ? "#dc2626" : "#fca5a5");
       return;
     }
 
@@ -195,7 +207,9 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     const cost = this.freeTowers > 0 ? 0 : 50;
     if (this.budget < cost) {
       sound.playFail();
-      this.statusBanner.setText("Budget insuffisant (50 crédits requis).").setColor("#fde047");
+      this.statusBanner
+        .setText("Budget insuffisant (50 crédits requis).")
+        .setColor(this.levelData.theme.tone === "light" ? "#b45309" : "#fde047");
       return;
     }
 
@@ -229,7 +243,7 @@ export class DefenseAntivirusScene extends BaseMiniGame {
   private updateBudgetText(): void {
     const freeNote = this.freeTowers > 0 ? ` (${this.freeTowers} gratuite)` : "";
     this.budgetText.setText(
-      `Budget : ${this.budget} 💉 (50/tour${freeNote}) • Cliquez une case libre pour poser un vaccin`
+      `Budget : ${this.budget} 💉 (50/tour${freeNote}) • Clic case = vaccin`
     );
   }
 
@@ -268,7 +282,7 @@ export class DefenseAntivirusScene extends BaseMiniGame {
         this.budget += 40;
         this.updateBudgetText();
         this.handleTargetBroken(t);
-        this.time.delayedCall(600, () => this.spawnNextBoss());
+        this.spawnNextBoss();
       },
     }).skin("lab");
     target.setScale(0.76);
@@ -305,7 +319,9 @@ export class DefenseAntivirusScene extends BaseMiniGame {
         label: "☁️ Cloud (+75 & 1 tour gratuite)",
         durationMs: 6000,
       });
-      this.statusBanner.setText("☁️ Bonus Cloud ! +75 crédits et prochaine tour gratuite !").setColor("#6ee7b7");
+      this.statusBanner
+        .setText("☁️ Bonus Cloud ! +75 crédits et prochaine tour gratuite !")
+        .setColor(this.levelData.theme.tone === "light" ? "#047857" : "#6ee7b7");
       sound.playSuccess();
       orb.destroy();
       this.cloudOrb = undefined;
@@ -330,7 +346,9 @@ export class DefenseAntivirusScene extends BaseMiniGame {
       label: "🔒 Confinement (5s)",
       durationMs: 5000,
     });
-    this.statusBanner.setText("🔒 Confinement 5 s : pose de nouvelles tours suspendue !").setColor("#fda4af");
+    this.statusBanner
+      .setText("🔒 Confinement 5 s : pose de nouvelles tours suspendue !")
+      .setColor(this.levelData.theme.tone === "light" ? "#dc2626" : "#fda4af");
     sound.playFail();
   }
 

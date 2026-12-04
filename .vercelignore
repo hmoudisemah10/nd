@@ -1,0 +1,8 @@
+.venv
+backend
+frontend
+requirements.txt
+schema.sql
+TACHES.txt
+.env.local
+.git

@@ -67,11 +67,17 @@ class SoundSynth {
       case "retro":
         this.playTone(340, 0.08, "square", 0.09, 180);
         break;
+      case "glossy":
+        this.playTone(720, 0.09, "sine", 0.1, 440);
+        break;
       case "ice":
-        this.playTone(980, 0.1, "triangle", 0.1, 620);
+        this.playTone(1040, 0.1, "triangle", 0.1, 680);
+        break;
+      case "lab":
+        this.playTone(540, 0.08, "sine", 0.09, 360);
         break;
       case "holo":
-        this.playTone(620, 0.09, "sawtooth", 0.08, 280);
+        this.playTone(640, 0.09, "sawtooth", 0.08, 280);
         break;
       default:
         this.playTone(460, 0.08, "triangle", 0.1, 220);
@@ -80,13 +86,26 @@ class SoundSynth {
   }
 
   playBreak(preset: SoundPreset = "modern"): void {
-    const base = preset === "retro" ? "square" : preset === "holo" ? "sawtooth" : "triangle";
-    this.playTone(520, 0.12, base, 0.13, 140);
-    setTimeout(() => this.playTone(760, 0.14, "sine", 0.1, 320), 45);
+    const base =
+      preset === "retro"
+        ? "square"
+        : preset === "holo"
+        ? "sawtooth"
+        : preset === "glossy" || preset === "lab"
+        ? "sine"
+        : "triangle";
+    const startFreq = preset === "ice" ? 880 : preset === "retro" ? 420 : 560;
+    this.playTone(startFreq, 0.12, base, 0.13, 150);
+    setTimeout(() => this.playTone(startFreq * 1.4, 0.14, "sine", 0.1, 320), 45);
   }
 
   playLifeLost(): void {
     this.playTone(260, 0.25, "sawtooth", 0.12, 90);
+  }
+
+  playRewind(): void {
+    this.playTone(440, 0.12, "triangle", 0.11, 260);
+    setTimeout(() => this.playTone(320, 0.14, "triangle", 0.11, 180), 110);
   }
 
   playSuccess(): void {

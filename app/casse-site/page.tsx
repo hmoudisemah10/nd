@@ -232,20 +232,30 @@ export default function CasseSiteMenuPage() {
 
             <div className="mt-4 border-t border-white/10 pt-3">
               <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Raccourcis démo 5 min
+                Évolution visuelle 2006 → 2027 (cliquez pour tester chaque ère)
               </p>
-              <div className="grid grid-cols-4 gap-2">
-                {[2006, 2014, 2020, 2027].map((yr) => (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  { yr: 2006, label: "Pixel CRT", chip: "border-emerald-400/60 bg-emerald-950/70 text-emerald-300" },
+                  { yr: 2010, label: "Optique Ambre", chip: "border-amber-400/60 bg-amber-950/70 text-amber-200" },
+                  { yr: 2013, label: "Flat Néon", chip: "border-teal-400/60 bg-teal-950/70 text-teal-200" },
+                  { yr: 2014, label: "Cristal Polaire", chip: "border-sky-400/60 bg-sky-950/70 text-sky-200" },
+                  { yr: 2020, label: "Bio-Lab Néon", chip: "border-emerald-400/60 bg-slate-900/90 text-sky-300" },
+                  { yr: 2023, label: "Spatial Glass", chip: "border-indigo-400/60 bg-indigo-950/80 text-indigo-200" },
+                  { yr: 2026, label: "Verre Menthe", chip: "border-teal-300/60 bg-teal-950/80 text-teal-200" },
+                  { yr: 2027, label: "Holo Cyber", chip: "border-cyan-400/70 bg-purple-950/80 text-cyan-300" },
+                ].map((era) => (
                   <button
-                    key={yr}
+                    key={era.yr}
                     type="button"
                     onClick={() => {
-                      startDemo(yr, demoInfiniteLives);
-                      router.push(`/casse-site/jouer?annee=${yr}&demo=1`);
+                      startDemo(era.yr, demoInfiniteLives);
+                      router.push(`/casse-site/jouer?annee=${era.yr}&demo=1`);
                     }}
-                    className="rounded-lg border border-amber-400/30 bg-amber-500/10 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20"
+                    className={`rounded-lg border px-2 py-1.5 text-center text-xs font-bold transition hover:scale-[1.03] ${era.chip}`}
                   >
-                    {yr}
+                    <span className="block text-xs font-black">{era.yr}</span>
+                    <span className="block text-[10px] opacity-85">{era.label}</span>
                   </button>
                 ))}
               </div>

@@ -15,11 +15,12 @@ export default function FrisePage() {
     () => years.reduce((acc, y) => acc + y.innovations.length, 0),
     [years]
   );
+  const progressPct = totalCount > 0 ? Math.round((unlockedInnovations.length / totalCount) * 100) : 0;
 
   return (
     <div className="min-h-screen bg-slate-950 px-6 py-10 text-slate-100">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-black text-white">
               Frise chronologique (2006 → 2027)
@@ -28,7 +29,8 @@ export default function FrisePage() {
               Innovations débloquées :{" "}
               <strong className="text-cyan-300">
                 {unlockedInnovations.length} / {totalCount}
-              </strong>
+              </strong>{" "}
+              ({progressPct}%)
             </p>
           </div>
 
@@ -69,6 +71,13 @@ export default function FrisePage() {
           </div>
         </div>
 
+        <div className="mb-8 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
         <div className="space-y-6">
           {years.map((year) => {
             const visible = year.innovations.filter(
@@ -81,14 +90,27 @@ export default function FrisePage() {
                 key={year.annee}
                 className="rounded-2xl border border-white/10 bg-slate-900/70 p-5"
               >
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="text-xl font-black text-indigo-300">{year.annee}</span>
                     <span className="text-xs text-slate-400">{year.theme}</span>
+                    {year.imaginaire && (
+                      <span className="rounded-full bg-fuchsia-500/20 px-2.5 py-0.5 text-[10px] font-bold text-fuchsia-300">
+                        Imaginaire
+                      </span>
+                    )}
                   </div>
-                  <span className="rounded bg-white/10 px-2 py-0.5 text-xs text-slate-300">
-                    {year.jeu}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-white/10 px-2 py-0.5 text-xs text-slate-300">
+                      {year.jeu}
+                    </span>
+                    <Link
+                      href={`/casse-site/jouer?annee=${year.annee}&demo=1`}
+                      className="rounded-lg border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/20"
+                    >
+                      Jouer {year.annee}
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

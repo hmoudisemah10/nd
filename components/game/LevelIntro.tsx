@@ -26,31 +26,59 @@ export function LevelIntro({ yearData, theme, onStart }: LevelIntroProps) {
     };
   }, [onStart]);
 
+  const progressPct = Math.round(((yearData.annee - 2006) / 21) * 100);
+
   return (
     <div
-      className={`fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md ${theme.cssClass}`}
+      className={`fixed inset-0 z-40 flex items-center justify-center bg-slate-950/88 p-4 backdrop-blur-md ${theme.cssClass}`}
       onClick={onStart}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-lg rounded-3xl border-2 bg-slate-900/95 p-8 text-center shadow-2xl"
-        style={{ borderColor: theme.primary }}
+        className={`w-full max-w-lg p-8 text-center transition-all ${theme.introCardClass}`}
       >
-        <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-          {yearData.imaginaire ? "Boss Final • Futur imaginaire" : "Année"}
-        </p>
+        <div className="flex items-center justify-center gap-2">
+          <span className="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-widest text-slate-300">
+            {yearData.imaginaire ? "Boss Final • Futur" : `Ère ${theme.eraIndex}/22`}
+          </span>
+          <span
+            className="rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950"
+            style={{ backgroundColor: theme.primary }}
+          >
+            {theme.eraLabel}
+          </span>
+        </div>
+
         <p
-          className="mt-2 text-6xl font-black tracking-tight"
+          className="mt-3 text-6xl font-black tracking-tight"
           style={{ color: theme.primary }}
         >
           {yearData.annee}
         </p>
+
         <h2 className="mt-3 text-xl font-bold text-white">
           Jeu : <span className="uppercase">{yearData.jeu}</span>
         </h2>
-        <p className="mt-1 text-sm text-slate-300">Thème : {yearData.theme}</p>
-        <p className="mt-5 rounded-xl bg-white/5 px-4 py-3 text-sm text-cyan-200">
+        <p className="mt-1 text-sm text-slate-300">
+          Esthétique : {theme.ambiance}
+        </p>
+
+        <div className="mt-4">
+          <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-slate-400">
+            <span>2006 Rétro</span>
+            <span>Évolution : {progressPct}%</span>
+            <span>2027 Holo</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{ width: `${Math.max(5, progressPct)}%`, backgroundColor: theme.primary }}
+            />
+          </div>
+        </div>
+
+        <p className="mt-5 rounded-xl bg-white/5 px-4 py-3 text-sm font-medium text-cyan-100 ring-1 ring-white/10">
           {theme.controlsHint}
         </p>
         <button
@@ -59,7 +87,8 @@ export function LevelIntro({ yearData, theme, onStart }: LevelIntroProps) {
             e.stopPropagation();
             onStart();
           }}
-          className="mt-6 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500"
+          className="mt-6 rounded-xl px-6 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:opacity-90"
+          style={{ backgroundColor: theme.primary }}
         >
           Commencer maintenant (Espace / Clic)
         </button>

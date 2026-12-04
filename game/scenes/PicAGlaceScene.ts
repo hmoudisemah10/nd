@@ -52,31 +52,16 @@ export class PicAGlaceScene extends BaseMiniGame {
         Phaser.Math.Between(10, width - 10),
         Phaser.Math.Between(10, height - 10),
         Phaser.Math.Between(2, 4),
-        0xe0f2fe,
-        0.45
+        0xffffff,
+        0.8
       );
       this.snowflakes.push({ dot, speed: Phaser.Math.Between(25, 65) });
     }
 
-    this.add
-      .text(width / 2, 28, `${annee} • Pic à glace (${theme.ambiance})`, {
-        fontSize: "20px",
-        color: "#e0f2fe",
-        fontStyle: "bold",
-      })
-      .setOrigin(0.5);
-
-    this.add
-      .text(
-        width / 2,
-        54,
-        "Cliquez un glaçon pour le viser, puis frappez dans la zone VERTE (x2) ou JAUNE (x1) avec Espace ou Clic !",
-        {
-          fontSize: "13px",
-          color: "#bae6fd",
-        }
-      )
-      .setOrigin(0.5);
+    this.addSceneHeader(
+      `${annee} • ${theme.eraLabel}`,
+      "Cliquez un glaçon pour le viser, puis Espace ou Clic dans la zone VERTE / JAUNE !"
+    );
 
     this.selectionRing = this.add
       .rectangle(0, 0, 102, 92)
@@ -108,9 +93,10 @@ export class PicAGlaceScene extends BaseMiniGame {
 
       const lbl = this.add
         .text(0, 52, inn.nom, {
-          fontSize: "11px",
+          fontFamily: theme.canvasFont,
+          fontSize: "10px",
           color: "#e0f2fe",
-          backgroundColor: "rgba(8, 32, 50, 0.85)",
+          backgroundColor: "rgba(7, 28, 46, 0.85)",
           padding: { x: 6, y: 2 },
         })
         .setOrigin(0.5);
@@ -118,7 +104,11 @@ export class PicAGlaceScene extends BaseMiniGame {
 
       target.on(Phaser.Input.Events.POINTER_DOWN, () => {
         if (this.isPopupOpen || this.isExternalPaused) return;
-        this.selectTarget(target);
+        if (this.selectedTarget === target) {
+          this.performStrike();
+        } else {
+          this.selectTarget(target);
+        }
       });
 
       this.registerTarget(target);
@@ -134,7 +124,8 @@ export class PicAGlaceScene extends BaseMiniGame {
     // Miss indicator (3 consecutive misses = -1 life)
     this.add
       .text(width / 2 - 90, 392, "Ratés d'affilée :", {
-        fontSize: "13px",
+        fontFamily: theme.canvasFont,
+        fontSize: "12px",
         color: "#cbd5e1",
       })
       .setOrigin(0.5);
@@ -179,10 +170,18 @@ export class PicAGlaceScene extends BaseMiniGame {
       }
     });
 
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, (_p: Phaser.Input.Pointer, currentlyOver: Phaser.GameObjects.GameObject[]) => {
+      if (this.isPopupOpen || this.isExternalPaused) return;
+      if (currentlyOver.length === 0) {
+        this.performStrike();
+      }
+    });
+
     this.feedbackText = this.add
       .text(width / 2, 345, "", {
-        fontSize: "18px",
-        color: "#ffffff",
+        fontFamily: theme.canvasFont,
+        fontSize: "17px",
+        color: "#e0f2fe",
         fontStyle: "bold",
       })
       .setOrigin(0.5);

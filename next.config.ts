@@ -5,9 +5,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
-  experimental: {
-    turbopackPluginRuntimeStrategy: "workerThreads",
-  },
+  ...(process.platform === "win32"
+    ? {
+        experimental: {
+          turbopackPluginRuntimeStrategy: "workerThreads",
+        },
+      }
+    : {}),
 };
 
 export default nextConfig;

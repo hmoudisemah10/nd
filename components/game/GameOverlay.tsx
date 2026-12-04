@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { LevelOutcome } from "@/types/innovation";
 import { YearTimeline } from "@/components/game/YearTimeline";
+import { sound } from "@/game/core/sound";
 
 export interface GameOverlayProps {
   paused: boolean;
@@ -29,6 +31,31 @@ export function GameOverlay({
   onRetryAfterFailure,
   onPlayAgainVictory,
 }: GameOverlayProps) {
+  const [rewindStepYear, setRewindStepYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!outcome || outcome.status !== "failure") return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || outcome.fromYear === outcome.toYear) {
+      return;
+    }
+
+    sound.playRewind();
+    const t0 = window.setTimeout(() => setRewindStepYear(outcome.fromYear), 0);
+    const t1 = window.setTimeout(
+      () => setRewindStepYear(Math.max(outcome.toYear, outcome.fromYear - 1)),
+      260
+    );
+    const t2 = window.setTimeout(() => setRewindStepYear(outcome.toYear), 540);
+    return () => {
+      window.clearTimeout(t0);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [outcome]);
+
   if (outcome) {
     if (outcome.status === "victory") {
       return (
@@ -100,6 +127,8 @@ export function GameOverlay({
       );
     }
 
+    const displayedYear = rewindStepYear ?? outcome.toYear;
+
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
         <div className="w-full max-w-lg rounded-3xl border-2 border-rose-500 bg-slate-900 p-7 text-center shadow-2xl">
@@ -115,7 +144,7 @@ export function GameOverlay({
           </p>
           <div className="mt-4 flex justify-center">
             <YearTimeline
-              currentYear={outcome.toYear}
+              currentYear={displayedYear}
               maxYear={maxYear}
               rewindFrom={outcome.fromYear}
             />
