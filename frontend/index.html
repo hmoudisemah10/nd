@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supabase + FastAPI Items</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">S</div>
+        <div>
+          <h1>Supabase Board</h1>
+          <p class="subtitle">FastAPI backend &middot; Live PostgREST storage</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="health-pill" class="status-pill status-checking" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="health-text">Checking Supabase...</span>
+        </div>
+        <button id="refresh-btn" class="btn btn-secondary" type="button">
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel form-panel" aria-labelledby="form-heading">
+        <div class="panel-header">
+          <h2 id="form-heading">Post New Item</h2>
+          <p>Saves directly to <code>public.items</code> via FastAPI.</p>
+        </div>
+
+        <form id="item-form" novalidate>
+          <div class="field">
+            <label for="title-input">Title <span class="required">*</span></label>
+            <input
+              id="title-input"
+              name="title"
+              type="text"
+              maxlength="200"
+              placeholder="e.g. Ship FastAPI integration"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="category-select">Category</label>
+            <select id="category-select" name="category">
+              <option value="General">General</option>
+              <option value="Note">Note</option>
+              <option value="Task">Task</option>
+              <option value="Idea">Idea</option>
+              <option value="Link">Link</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="description-input">Description</label>
+            <textarea
+              id="description-input"
+              name="description"
+              rows="4"
+              maxlength="2000"
+              placeholder="Add details, links, or notes..."
+            ></textarea>
+          </div>
+
+          <div id="form-feedback" class="feedback hidden" role="alert"></div>
+
+          <button id="submit-btn" class="btn btn-primary" type="submit">
+            <span id="submit-label">Post to Supabase</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="panel items-panel" aria-labelledby="items-heading">
+        <div class="items-toolbar">
+          <div class="items-title-row">
+            <h2 id="items-heading">Stored Items</h2>
+            <span id="items-count" class="count-badge">0</span>
+          </div>
+
+          <div class="controls">
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search title or description..."
+              aria-label="Search items"
+            />
+          </div>
+        </div>
+
+        <div id="category-pills" class="category-pills" role="tablist" aria-label="Filter by category">
+          <button type="button" class="pill active" data-category="All">All</button>
+          <button type="button" class="pill" data-category="General">General</button>
+          <button type="button" class="pill" data-category="Note">Note</button>
+          <button type="button" class="pill" data-category="Task">Task</button>
+          <button type="button" class="pill" data-category="Idea">Idea</button>
+          <button type="button" class="pill" data-category="Link">Link</button>
+        </div>
+
+        <div id="items-error" class="feedback feedback-error hidden" role="alert"></div>
+
+        <div id="items-loading" class="loading-state hidden">
+          <div class="spinner" aria-hidden="true"></div>
+          <span>Loading items from Supabase...</span>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <h3>No items found</h3>
+          <p>Post your first item on the left or adjust your filters.</p>
+        </div>
+
+        <div id="items-grid" class="items-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

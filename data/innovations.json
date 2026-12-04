@@ -1,0 +1,2035 @@
+{
+  "annees": [
+    {
+      "annee": 2006,
+      "jeu": "casse-briques",
+      "theme": "Pixel art",
+      "innovations": [
+        {
+          "id": "2006-hpv",
+          "nom": "Vaccin contre le HPV",
+          "type": "positive",
+          "icone": "💉",
+          "info": "Premier vaccin qui protège contre le papillomavirus, responsable de la plupart des cancers du col de l'utérus. Il prévient certains cancers avant même qu'ils apparaissent.",
+          "question": {
+            "texte": "Contre quoi protège le vaccin HPV ?",
+            "choix": [
+              "Le paludisme",
+              "Certains cancers causés par un virus",
+              "La grippe"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2006-botnets",
+          "nom": "Botnets",
+          "type": "negative",
+          "icone": "🤖",
+          "info": "Des milliers d'ordinateurs infectés, contrôlés à distance sans que leurs propriétaires le sachent, pour envoyer du spam ou attaquer des sites.",
+          "question": {
+            "texte": "Qu'est-ce qu'un botnet ?",
+            "choix": [
+              "Un robot ménager",
+              "Un réseau d'ordinateurs infectés contrôlés à distance",
+              "Un antivirus gratuit"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2006-twitter",
+          "nom": "Twitter",
+          "type": "positive",
+          "icone": "🐦",
+          "info": "Lancé en 2006, ce réseau de messages courts permet de partager une information en temps réel avec le monde entier.",
+          "question": {
+            "texte": "Quelle était la particularité des messages sur Twitter à son lancement ?",
+            "choix": [
+              "Ils étaient payants",
+              "Ils étaient très courts",
+              "Ils étaient uniquement vocaux"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2006-wii",
+          "nom": "Nintendo Wii",
+          "type": "positive",
+          "icone": "🎮",
+          "info": "Console qui a popularisé le jeu par détection de mouvement : on joue en bougeant la manette, et non plus seulement avec des boutons.",
+          "question": {
+            "texte": "Quelle innovation la Wii a-t-elle popularisée ?",
+            "choix": [
+              "La réalité virtuelle",
+              "Le jeu en ligne",
+              "Le contrôle par les mouvements"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2006-bluray",
+          "nom": "Blu-ray",
+          "type": "positive",
+          "icone": "💿",
+          "info": "Disque qui utilise un laser bleu pour stocker beaucoup plus de données qu'un DVD, ce qui permet les films en haute définition.",
+          "question": {
+            "texte": "Pourquoi le Blu-ray s'appelle-t-il ainsi ?",
+            "choix": [
+              "Il utilise un laser bleu",
+              "Le disque est de couleur bleue",
+              "Il a été inventé par la société Blue"
+            ],
+            "reponse": 0
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2007,
+      "jeu": "tranche-tout",
+      "theme": "Écrans tactiles brillants",
+      "innovations": [
+        {
+          "id": "2007-smartphone",
+          "nom": "Smartphone",
+          "type": "positive",
+          "icone": "📱",
+          "info": "Avec l'iPhone en 2007, le téléphone devient un ordinateur de poche tactile : Internet, cartes, photos et applications partout.",
+          "question": {
+            "texte": "Quel téléphone a lancé la vague des smartphones tactiles en 2007 ?",
+            "choix": [
+              "iPhone",
+              "BlackBerry Pearl",
+              "Nokia 3310"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2007-espions",
+          "nom": "Logiciels espions",
+          "type": "negative",
+          "icone": "🕵️",
+          "info": "Programmes installés discrètement pour surveiller ce que fait l'utilisateur : messages, mots de passe, position.",
+          "question": {
+            "texte": "Que fait un logiciel espion ?",
+            "choix": [
+              "Il surveille l'utilisateur à son insu",
+              "Il accélère l'ordinateur",
+              "Il protège contre les virus"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2007-kindle",
+          "nom": "Liseuse Kindle",
+          "type": "positive",
+          "icone": "📖",
+          "info": "Liseuse à encre électronique : des milliers de livres dans un appareil léger, lisible même en plein soleil.",
+          "question": {
+            "texte": "Quelle technologie d'écran utilise la Kindle ?",
+            "choix": [
+              "L'écran holographique",
+              "L'écran OLED",
+              "L'encre électronique"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2007-storm",
+          "nom": "Ver Storm Worm",
+          "type": "negative",
+          "icone": "🌩️",
+          "info": "Ver informatique diffusé par e-mail piégé, qui a infecté des millions d'ordinateurs pour en faire un immense botnet.",
+          "question": {
+            "texte": "Comment le ver Storm Worm se propageait-il surtout ?",
+            "choix": [
+              "Par Bluetooth",
+              "Par e-mails piégés",
+              "Par clé USB"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2007-streaming",
+          "nom": "Streaming vidéo",
+          "type": "positive",
+          "icone": "🎬",
+          "info": "Netflix lance son service de streaming : on regarde des films directement en ligne, sans télécharger ni louer de DVD.",
+          "question": {
+            "texte": "Qu'est-ce que le streaming ?",
+            "choix": [
+              "Enregistrer la télévision",
+              "Regarder une vidéo en ligne sans la télécharger entièrement",
+              "Copier un DVD"
+            ],
+            "reponse": 1
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2008,
+      "jeu": "lance-pierre",
+      "theme": "Banques et coffres-forts (crise financière)",
+      "innovations": [
+        {
+          "id": "2008-cloud",
+          "nom": "Cloud computing",
+          "type": "positive",
+          "icone": "☁️",
+          "info": "Les données et les logiciels sont stockés sur des serveurs à distance, accessibles depuis n'importe quel appareil connecté.",
+          "question": {
+            "texte": "Où sont stockées les données dans le cloud ?",
+            "choix": [
+              "Sur des serveurs à distance",
+              "Uniquement sur le disque dur",
+              "Sur un CD"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2008-vol-donnees",
+          "nom": "Vol de données",
+          "type": "negative",
+          "icone": "🗝️",
+          "info": "Des pirates s'introduisent dans des systèmes informatiques pour voler des millions de données personnelles ou bancaires.",
+          "question": {
+            "texte": "Quelles données sont souvent visées par les pirates ?",
+            "choix": [
+              "Les horaires de bus",
+              "Les données personnelles et bancaires",
+              "Les prévisions météo"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2008-android",
+          "nom": "Android",
+          "type": "positive",
+          "icone": "🤖",
+          "info": "Système d'exploitation mobile de Google, ouvert aux fabricants. Il deviendra le système le plus utilisé au monde sur smartphone.",
+          "question": {
+            "texte": "Quelle entreprise développe Android ?",
+            "choix": [
+              "Apple",
+              "Google",
+              "Microsoft"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2008-appstore",
+          "nom": "Magasins d'applications",
+          "type": "positive",
+          "icone": "🛍️",
+          "info": "L'App Store ouvre en 2008 : n'importe quel développeur peut publier une application et toucher des millions d'utilisateurs.",
+          "question": {
+            "texte": "Qu'a permis l'App Store aux développeurs ?",
+            "choix": [
+              "Vendre des téléphones",
+              "Réparer des iPhone",
+              "Publier leurs applications pour tous"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2008-chrome",
+          "nom": "Navigateur Chrome",
+          "type": "positive",
+          "icone": "🌐",
+          "info": "Navigateur rapide de Google, où chaque onglet fonctionne séparément : si un onglet plante, les autres continuent.",
+          "question": {
+            "texte": "Quel est l'avantage des onglets séparés dans Chrome ?",
+            "choix": [
+              "Ils consomment moins d'électricité",
+              "Un onglet qui plante ne bloque pas les autres",
+              "Ils bloquent la publicité"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2008-conficker",
+          "nom": "Ver Conficker",
+          "type": "negative",
+          "icone": "🪱",
+          "info": "Ver qui a infecté des millions d'ordinateurs Windows, y compris dans des armées et des hôpitaux, en exploitant une faille non corrigée.",
+          "question": {
+            "texte": "Comment se protéger d'un ver comme Conficker ?",
+            "choix": [
+              "Éteindre l'écran",
+              "Installer les mises à jour de sécurité",
+              "Changer de souris"
+            ],
+            "reponse": 1
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2009,
+      "jeu": "demolition",
+      "theme": "Blocs cubiques et chaînes",
+      "innovations": [
+        {
+          "id": "2009-impression3d",
+          "nom": "Impression 3D médicale",
+          "type": "positive",
+          "icone": "🖨️",
+          "info": "L'impression 3D se démocratise et permet de fabriquer des prothèses sur mesure, moins chères et adaptées à chaque patient.",
+          "question": {
+            "texte": "Quel avantage l'impression 3D apporte-t-elle aux prothèses ?",
+            "choix": [
+              "Elles se rechargent seules",
+              "Elles sont invisibles",
+              "Elles sont personnalisées"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2009-objets-dangereux",
+          "nom": "Objets dangereux imprimés en 3D",
+          "type": "negative",
+          "icone": "⚠️",
+          "info": "Avec une imprimante 3D, on peut aussi fabriquer des objets dangereux ou illégaux, difficiles à contrôler et à tracer.",
+          "question": {
+            "texte": "Pourquoi les objets dangereux imprimés en 3D posent-ils problème ?",
+            "choix": [
+              "Ils sont trop lourds",
+              "Ils coûtent trop cher",
+              "Ils sont difficiles à contrôler et à tracer"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2009-bitcoin",
+          "nom": "Bitcoin et blockchain",
+          "type": "positive",
+          "icone": "₿",
+          "info": "Première monnaie numérique décentralisée. Ses transactions sont enregistrées dans une blockchain, un registre partagé sans banque centrale.",
+          "question": {
+            "texte": "Qu'est-ce qu'une blockchain ?",
+            "choix": [
+              "Un jeu vidéo",
+              "Un registre partagé et sécurisé",
+              "Une chaîne de magasins"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2009-whatsapp",
+          "nom": "WhatsApp",
+          "type": "positive",
+          "icone": "💬",
+          "info": "Messagerie qui passe par Internet au lieu des SMS : envoyer des messages dans le monde entier devient presque gratuit.",
+          "question": {
+            "texte": "Par quoi passent les messages WhatsApp ?",
+            "choix": [
+              "Par la poste",
+              "Par la radio",
+              "Par Internet"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2009-aurora",
+          "nom": "Opération Aurora",
+          "type": "negative",
+          "icone": "🎯",
+          "info": "Cyberattaque contre Google et des dizaines d'entreprises, révélée début 2010, pour voler du code source et espionner des comptes.",
+          "question": {
+            "texte": "Quelle entreprise célèbre a été visée par l'opération Aurora ?",
+            "choix": [
+              "Nintendo",
+              "Ikea",
+              "Google"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2010,
+      "jeu": "viseur",
+      "theme": "Skeuomorphisme, appareil photo Polaroid",
+      "innovations": [
+        {
+          "id": "2010-ips",
+          "nom": "Cellules souches pluripotentes induites",
+          "type": "positive",
+          "icone": "🧬",
+          "info": "On sait transformer des cellules adultes en cellules capables de devenir n'importe quel tissu. Une piste majeure pour réparer des organes.",
+          "question": {
+            "texte": "Que peuvent devenir les cellules souches pluripotentes ?",
+            "choix": [
+              "Des bactéries",
+              "Uniquement des cellules de peau",
+              "Presque n'importe quel type de cellule"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2010-synthetique",
+          "nom": "Organismes synthétiques",
+          "type": "negative",
+          "icone": "☣️",
+          "info": "En 2010, une équipe crée une bactérie dont le génome a été entièrement fabriqué en laboratoire. Une prouesse, mais avec des risques biologiques.",
+          "question": {
+            "texte": "Qu'avait de particulier la bactérie créée en 2010 ?",
+            "choix": [
+              "Elle brillait dans le noir",
+              "Elle vivait sur Mars",
+              "Son génome était fabriqué en laboratoire"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2010-ipad",
+          "nom": "Tablette tactile",
+          "type": "positive",
+          "icone": "📲",
+          "info": "L'iPad lance le marché des tablettes : un grand écran tactile, entre le smartphone et l'ordinateur portable.",
+          "question": {
+            "texte": "Quel appareil a popularisé les tablettes en 2010 ?",
+            "choix": [
+              "Minitel",
+              "Game Boy",
+              "iPad"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2010-instagram",
+          "nom": "Instagram",
+          "type": "positive",
+          "icone": "📸",
+          "info": "Application de partage de photos avec filtres, qui a fait de la photo sur smartphone un réseau social.",
+          "question": {
+            "texte": "Que partage-t-on principalement sur Instagram ?",
+            "choix": [
+              "Des documents texte",
+              "Des photos et vidéos",
+              "Des musiques"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2010-stuxnet",
+          "nom": "Stuxnet",
+          "type": "negative",
+          "icone": "🦠",
+          "info": "Découvert en 2010, ce virus a saboté des machines industrielles réelles. C'est l'une des premières cyberarmes connues.",
+          "question": {
+            "texte": "Qu'a fait le virus Stuxnet ?",
+            "choix": [
+              "Il a volé des photos",
+              "Il a affiché des publicités",
+              "Il a saboté des machines industrielles"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2010-kinect",
+          "nom": "Kinect",
+          "type": "positive",
+          "icone": "🕺",
+          "info": "Caméra qui suit les mouvements du corps sans manette. Elle sera aussi utilisée en recherche et en rééducation.",
+          "question": {
+            "texte": "Qu'est-ce que Kinect permet de faire ?",
+            "choix": [
+              "Jouer avec son corps sans manette",
+              "Recharger sans fil",
+              "Imprimer en 3D"
+            ],
+            "reponse": 0
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2011,
+      "jeu": "crie-pour-casser",
+      "theme": "Bulles de voix",
+      "innovations": [
+        {
+          "id": "2011-robots-chirurgicaux",
+          "nom": "Robots chirurgicaux",
+          "type": "positive",
+          "icone": "🦾",
+          "info": "Le chirurgien pilote des bras robotisés très précis : petites incisions, moins de douleur et récupération plus rapide.",
+          "question": {
+            "texte": "Qui contrôle un robot chirurgical ?",
+            "choix": [
+              "Le chirurgien",
+              "Le patient",
+              "Personne, il est autonome"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2011-drones-attaques",
+          "nom": "Drones d'attaque",
+          "type": "negative",
+          "icone": "🛸",
+          "info": "Des drones pilotés à distance, ou de plus en plus autonomes, sont utilisés pour des attaques, ce qui pose de grandes questions éthiques.",
+          "question": {
+            "texte": "Quelle question éthique posent les drones d'attaque autonomes ?",
+            "choix": [
+              "Qui décide de tirer : l'humain ou la machine ?",
+              "Leur couleur",
+              "Leur bruit"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2011-siri",
+          "nom": "Assistant vocal Siri",
+          "type": "positive",
+          "icone": "🎙️",
+          "info": "Premier assistant vocal grand public sur smartphone : on parle au téléphone et il répond ou agit.",
+          "question": {
+            "texte": "Comment communique-t-on avec Siri ?",
+            "choix": [
+              "Avec un stylet",
+              "Avec une manette",
+              "Avec la voix"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2011-watson",
+          "nom": "IBM Watson",
+          "type": "positive",
+          "icone": "🧠",
+          "info": "Le programme Watson bat les champions du jeu télévisé Jeopardy!, en comprenant des questions posées en langage naturel.",
+          "question": {
+            "texte": "À quel jeu IBM Watson a-t-il battu des champions humains ?",
+            "choix": [
+              "Au jeu télévisé Jeopardy!",
+              "Aux échecs",
+              "Au football"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2011-psn",
+          "nom": "Piratage du PlayStation Network",
+          "type": "negative",
+          "icone": "🔓",
+          "info": "Des pirates volent les données de dizaines de millions de comptes, et le service reste coupé plusieurs semaines.",
+          "question": {
+            "texte": "Quel service a été piraté en 2011 ?",
+            "choix": [
+              "Le PlayStation Network",
+              "Wikipédia",
+              "Google Maps"
+            ],
+            "reponse": 0
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2012,
+      "jeu": "laser-miroirs",
+      "theme": "Mars, rochers rouges",
+      "innovations": [
+        {
+          "id": "2012-crispr",
+          "nom": "CRISPR-Cas9",
+          "type": "positive",
+          "icone": "✂️",
+          "info": "Des « ciseaux génétiques » qui permettent de modifier l'ADN de façon précise. Ses inventrices recevront le prix Nobel de chimie en 2020.",
+          "question": {
+            "texte": "À quoi sert CRISPR-Cas9 ?",
+            "choix": [
+              "Compresser des vidéos",
+              "Modifier l'ADN de façon ciblée",
+              "Mesurer la température"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2012-manipulations",
+          "nom": "Manipulations génétiques irresponsables",
+          "type": "negative",
+          "icone": "🧪",
+          "info": "Un outil aussi puissant que CRISPR peut être mal utilisé, par exemple pour modifier des embryons humains sans contrôle éthique.",
+          "question": {
+            "texte": "Quel est le principal risque d'un mauvais usage de CRISPR ?",
+            "choix": [
+              "Abîmer un téléphone",
+              "Modifier des embryons humains sans contrôle",
+              "Faire planter un ordinateur"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2012-curiosity",
+          "nom": "Rover Curiosity",
+          "type": "positive",
+          "icone": "🔴",
+          "info": "Le robot de la NASA se pose sur Mars. Avec un laser, il analyse les roches à distance pour savoir si la planète a pu abriter la vie.",
+          "question": {
+            "texte": "Sur quelle planète s'est posé Curiosity ?",
+            "choix": [
+              "Jupiter",
+              "Mars",
+              "Vénus"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2012-raspberry",
+          "nom": "Raspberry Pi",
+          "type": "positive",
+          "icone": "🍓",
+          "info": "Un ordinateur complet de la taille d'une carte bancaire, vendu quelques dizaines d'euros pour apprendre la programmation.",
+          "question": {
+            "texte": "Quelle est la particularité du Raspberry Pi ?",
+            "choix": [
+              "C'est un ordinateur minuscule et bon marché",
+              "C'est un smartphone pliable",
+              "C'est une console portable"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2012-deeplearning",
+          "nom": "Révolution du deep learning",
+          "type": "positive",
+          "icone": "🕸️",
+          "info": "Le réseau de neurones AlexNet écrase un concours de reconnaissance d'images. C'est le début de l'IA moderne.",
+          "question": {
+            "texte": "Dans quel domaine AlexNet a-t-il fait sensation ?",
+            "choix": [
+              "La reconnaissance d'images",
+              "La musique",
+              "La cuisine"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2012-flame",
+          "nom": "Logiciel espion Flame",
+          "type": "negative",
+          "icone": "🔥",
+          "info": "Logiciel d'espionnage très sophistiqué, capable d'enregistrer le micro, de faire des captures d'écran et de voler des fichiers.",
+          "question": {
+            "texte": "Que pouvait faire le logiciel Flame ?",
+            "choix": [
+              "Accélérer Internet",
+              "Espionner via le micro et l'écran",
+              "Nettoyer le disque"
+            ],
+            "reponse": 1
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2013,
+      "jeu": "tranche-tout",
+      "theme": "Flat design",
+      "innovations": [
+        {
+          "id": "2013-montres",
+          "nom": "Montres connectées",
+          "type": "positive",
+          "icone": "⌚",
+          "info": "Montres et bracelets qui suivent le rythme cardiaque, les pas et le sommeil pour aider à prendre soin de sa santé.",
+          "question": {
+            "texte": "Que peut mesurer une montre connectée ?",
+            "choix": [
+              "Le rythme cardiaque et les pas",
+              "La pression des pneus",
+              "La qualité du Wi-Fi"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2013-surveillance",
+          "nom": "Surveillance permanente des données",
+          "type": "negative",
+          "icone": "👁️",
+          "info": "Les objets connectés collectent en continu des données très personnelles, qui peuvent être revendues ou mal protégées.",
+          "question": {
+            "texte": "Quel est le risque des objets connectés pour la vie privée ?",
+            "choix": [
+              "Ils collectent en continu des données personnelles",
+              "Ils sont trop lents",
+              "Ils n'ont pas de batterie"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2013-snowden",
+          "nom": "Révélations Snowden",
+          "type": "negative",
+          "icone": "📂",
+          "info": "Edward Snowden révèle que des agences de renseignement collectaient massivement les communications du monde entier.",
+          "question": {
+            "texte": "Qu'a révélé Edward Snowden en 2013 ?",
+            "choix": [
+              "Un nouveau smartphone",
+              "Une planète inconnue",
+              "Une surveillance de masse des communications"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2013-glass",
+          "nom": "Google Glass",
+          "type": "positive",
+          "icone": "👓",
+          "info": "Lunettes avec un petit écran devant l'œil : premier essai grand public de réalité augmentée portée sur le visage.",
+          "question": {
+            "texte": "Où se trouvait l'écran des Google Glass ?",
+            "choix": [
+              "Dans la poche",
+              "Devant l'œil",
+              "Sur le poignet"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2013-arme3d",
+          "nom": "Arme imprimée en 3D",
+          "type": "negative",
+          "icone": "🚫",
+          "info": "Les plans d'une arme imprimable en 3D sont publiés en ligne et téléchargés des milliers de fois avant d'être retirés.",
+          "question": {
+            "texte": "Pourquoi les plans d'arme imprimable ont-ils inquiété ?",
+            "choix": [
+              "Ils étaient en couleur",
+              "N'importe qui pouvait les télécharger",
+              "Ils étaient trop chers"
+            ],
+            "reponse": 1
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2014,
+      "jeu": "pic-a-glace",
+      "theme": "Glaçons",
+      "innovations": [
+        {
+          "id": "2014-ra",
+          "nom": "Réalité augmentée médicale",
+          "type": "positive",
+          "icone": "🩺",
+          "info": "Des informations numériques s'affichent par-dessus le monde réel : un chirurgien peut voir les organes ou des consignes pendant une intervention.",
+          "question": {
+            "texte": "Que fait la réalité augmentée ?",
+            "choix": [
+              "Elle remplace totalement le monde réel",
+              "Elle coupe Internet",
+              "Elle ajoute des informations numériques au monde réel"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2014-manipulation-images",
+          "nom": "Manipulation d'images par IA",
+          "type": "negative",
+          "icone": "🎭",
+          "info": "En 2014 apparaissent les GAN, des IA capables de créer de fausses images réalistes. Ce sera la base des futurs deepfakes.",
+          "question": {
+            "texte": "À quoi les GAN ont-ils ouvert la voie ?",
+            "choix": [
+              "Aux deepfakes",
+              "Aux voitures électriques",
+              "Aux vaccins"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2014-alexa",
+          "nom": "Enceinte connectée Alexa",
+          "type": "positive",
+          "icone": "🔊",
+          "info": "Amazon lance l'Echo : une enceinte à qui l'on parle pour écouter de la musique, poser une question ou contrôler la maison.",
+          "question": {
+            "texte": "Comment contrôle-t-on une enceinte connectée ?",
+            "choix": [
+              "Avec la voix",
+              "Avec une télécommande infrarouge",
+              "En la secouant"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2014-philae",
+          "nom": "Atterrissage de Philae",
+          "type": "positive",
+          "icone": "☄️",
+          "info": "Pour la première fois, un robot européen se pose sur une comète, après dix ans de voyage à bord de la sonde Rosetta.",
+          "question": {
+            "texte": "Sur quoi le robot Philae s'est-il posé ?",
+            "choix": [
+              "Sur Saturne",
+              "Sur la Lune",
+              "Sur une comète"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2014-heartbleed",
+          "nom": "Faille Heartbleed",
+          "type": "negative",
+          "icone": "💔",
+          "info": "Une faille dans un logiciel de sécurité très utilisé permettait de lire des mots de passe sur des millions de sites web.",
+          "question": {
+            "texte": "Qu'était Heartbleed ?",
+            "choix": [
+              "Une maladie cardiaque",
+              "Un jeu vidéo",
+              "Une faille de sécurité sur Internet"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2015,
+      "jeu": "fusee",
+      "theme": "Océan et barge",
+      "innovations": [
+        {
+          "id": "2015-voitures-electriques",
+          "nom": "Voitures électriques",
+          "type": "positive",
+          "icone": "🚗",
+          "info": "Les voitures électriques gagnent en autonomie et se répandent : aucun gaz d'échappement en roulant.",
+          "question": {
+            "texte": "Quel est l'avantage principal d'une voiture électrique en ville ?",
+            "choix": [
+              "Pas de gaz d'échappement en roulant",
+              "Elle n'a pas besoin de freins",
+              "Elle vole"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2015-hack-voiture",
+          "nom": "Piratage de voitures connectées",
+          "type": "negative",
+          "icone": "🚙",
+          "info": "Des chercheurs prennent le contrôle à distance d'une Jeep sur l'autoroute. Plus d'un million de véhicules sont rappelés.",
+          "question": {
+            "texte": "Qu'ont démontré les chercheurs avec la Jeep en 2015 ?",
+            "choix": [
+              "Qu'elle pouvait voler",
+              "Qu'on pouvait la pirater à distance",
+              "Qu'elle roulait sans essence"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2015-falcon9",
+          "nom": "Fusée réutilisable",
+          "type": "positive",
+          "icone": "🚀",
+          "info": "Le premier étage d'une Falcon 9 revient se poser à la verticale après un lancement : les fusées deviennent réutilisables.",
+          "question": {
+            "texte": "Quel exploit a réalisé la Falcon 9 en 2015 ?",
+            "choix": [
+              "Aller sur Mars",
+              "Transporter des touristes",
+              "Faire atterrir son premier étage"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2015-dieselgate",
+          "nom": "Dieselgate",
+          "type": "negative",
+          "icone": "💨",
+          "info": "Un logiciel caché dans des voitures diesel trichait lors des tests antipollution : en vrai, elles polluaient beaucoup plus.",
+          "question": {
+            "texte": "Comment fonctionnait la triche du Dieselgate ?",
+            "choix": [
+              "Les pneus étaient faux",
+              "Un logiciel trichait pendant les tests",
+              "Les moteurs étaient électriques"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2015-ondes-gravitationnelles",
+          "nom": "Ondes gravitationnelles",
+          "type": "positive",
+          "icone": "🌌",
+          "info": "Le détecteur LIGO capte pour la première fois une onde gravitationnelle, prédite par Einstein un siècle plus tôt (annonce en 2016).",
+          "question": {
+            "texte": "Quel scientifique avait prédit les ondes gravitationnelles ?",
+            "choix": [
+              "Newton",
+              "Pasteur",
+              "Einstein"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2016,
+      "jeu": "lance-pierre",
+      "theme": "Carte GPS et capsules",
+      "innovations": [
+        {
+          "id": "2016-vr-medicale",
+          "nom": "Réalité virtuelle médicale",
+          "type": "positive",
+          "icone": "🥽",
+          "info": "Avec un casque de réalité virtuelle, les chirurgiens s'entraînent sans risque et les patients font leur rééducation en jouant.",
+          "question": {
+            "texte": "Comment la réalité virtuelle aide-t-elle les chirurgiens ?",
+            "choix": [
+              "Elle remplace l'anesthésie",
+              "Elle opère à leur place",
+              "Elle leur permet de s'entraîner sans risque"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2016-reconnaissance-faciale",
+          "nom": "Reconnaissance faciale de masse",
+          "type": "negative",
+          "icone": "📹",
+          "info": "Des caméras capables de reconnaître automatiquement les visages permettent de suivre les gens dans l'espace public.",
+          "question": {
+            "texte": "Pourquoi la reconnaissance faciale de masse inquiète-t-elle ?",
+            "choix": [
+              "Elle permet de suivre tout le monde",
+              "Elle consomme trop d'eau",
+              "Elle abîme les yeux"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2016-alphago",
+          "nom": "AlphaGo",
+          "type": "positive",
+          "icone": "⚫",
+          "info": "Une IA bat l'un des meilleurs joueurs du monde au jeu de go, un jeu longtemps jugé trop complexe pour une machine.",
+          "question": {
+            "texte": "À quel jeu AlphaGo a-t-il battu un champion ?",
+            "choix": [
+              "Au poker",
+              "Au go",
+              "Aux échecs"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2016-pokemongo",
+          "nom": "Jeu en réalité augmentée géolocalisé",
+          "type": "positive",
+          "icone": "📍",
+          "info": "Pokémon Go fait sortir des millions de joueurs dans la rue : le jeu utilise le GPS et la caméra pour mêler virtuel et réel.",
+          "question": {
+            "texte": "Quelles technologies utilisait Pokémon Go ?",
+            "choix": [
+              "GPS et caméra",
+              "Radio et télévision",
+              "Imprimante et scanner"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2016-mirai",
+          "nom": "Botnet Mirai",
+          "type": "negative",
+          "icone": "📷",
+          "info": "Des caméras et box connectées mal protégées sont piratées pour former une armée qui paralyse de grands sites web.",
+          "question": {
+            "texte": "Quels appareils le botnet Mirai a-t-il piratés ?",
+            "choix": [
+              "Des grille-pain non connectés",
+              "Des voitures anciennes",
+              "Des objets connectés comme des caméras"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2017,
+      "jeu": "battle-royale",
+      "theme": "Île vue de dessus",
+      "innovations": [
+        {
+          "id": "2017-cart",
+          "nom": "Thérapies CAR-T",
+          "type": "positive",
+          "icone": "🛡️",
+          "info": "On modifie les globules blancs d'un patient pour qu'ils reconnaissent et attaquent ses cellules cancéreuses.",
+          "question": {
+            "texte": "Que modifie-t-on dans une thérapie CAR-T ?",
+            "choix": [
+              "Les globules blancs du patient",
+              "Les os",
+              "Les cheveux"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2017-wannacry",
+          "nom": "Rançongiciel WannaCry",
+          "type": "negative",
+          "icone": "💀",
+          "info": "Un rançongiciel bloque des centaines de milliers d'ordinateurs, dont ceux d'hôpitaux britanniques, et exige une rançon.",
+          "question": {
+            "texte": "Que fait un rançongiciel ?",
+            "choix": [
+              "Il traduit des textes",
+              "Il nettoie l'ordinateur",
+              "Il bloque les fichiers et demande une rançon"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2017-transformer",
+          "nom": "Architecture Transformer",
+          "type": "positive",
+          "icone": "🔤",
+          "info": "Un article de chercheurs propose les Transformers, l'architecture d'IA qui rendra possibles les chatbots modernes.",
+          "question": {
+            "texte": "Quelle technologie repose sur l'architecture Transformer ?",
+            "choix": [
+              "Les fours à micro-ondes",
+              "Les panneaux solaires",
+              "Les chatbots modernes comme ChatGPT"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2017-faceid",
+          "nom": "Déverrouillage facial",
+          "type": "positive",
+          "icone": "🙂",
+          "info": "Face ID déverrouille le téléphone en reconnaissant le visage en 3D, grâce à des milliers de points infrarouges.",
+          "question": {
+            "texte": "Comment Face ID reconnaît-il un visage ?",
+            "choix": [
+              "Grâce à la voix",
+              "Grâce à l'empreinte digitale",
+              "Grâce à des points infrarouges en 3D"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2017-deepfakes",
+          "nom": "Deepfakes",
+          "type": "negative",
+          "icone": "🎭",
+          "info": "Le mot « deepfake » apparaît : des vidéos truquées par IA où l'on remplace un visage par un autre de façon réaliste.",
+          "question": {
+            "texte": "Qu'est-ce qu'un deepfake ?",
+            "choix": [
+              "Un poisson des profondeurs",
+              "Une vidéo truquée par IA",
+              "Un antivirus"
+            ],
+            "reponse": 1
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2018,
+      "jeu": "invasion-cookies",
+      "theme": "Bannières RGPD",
+      "innovations": [
+        {
+          "id": "2018-batteries",
+          "nom": "Batteries nouvelle génération",
+          "type": "positive",
+          "icone": "🔋",
+          "info": "Des batteries plus denses et plus durables stockent mieux l'énergie, pour les voitures électriques et les énergies renouvelables.",
+          "question": {
+            "texte": "À quoi servent surtout les nouvelles batteries ?",
+            "choix": [
+              "Refroidir les ordinateurs",
+              "Stocker mieux l'énergie",
+              "Filtrer l'eau"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2018-lithium",
+          "nom": "Extraction excessive du lithium",
+          "type": "negative",
+          "icone": "⛏️",
+          "info": "Le lithium des batteries est extrait en grande quantité, ce qui consomme beaucoup d'eau et pollue certains territoires.",
+          "question": {
+            "texte": "Quel problème pose l'extraction du lithium ?",
+            "choix": [
+              "Elle rend les batteries trop légères",
+              "Elle ralentit Internet",
+              "Elle consomme beaucoup d'eau et pollue"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2018-rgpd",
+          "nom": "RGPD",
+          "type": "positive",
+          "icone": "🇪🇺",
+          "info": "Le règlement européen sur les données entre en vigueur : chacun peut savoir quelles données sont collectées et demander leur suppression.",
+          "question": {
+            "texte": "Que protège le RGPD ?",
+            "choix": [
+              "Les droits d'auteur",
+              "Les données personnelles",
+              "Les forêts"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2018-cambridge-analytica",
+          "nom": "Scandale Cambridge Analytica",
+          "type": "negative",
+          "icone": "🗳️",
+          "info": "Les données de dizaines de millions d'utilisateurs de Facebook ont été récupérées sans consentement pour cibler des messages politiques.",
+          "question": {
+            "texte": "À quoi ont servi les données dans l'affaire Cambridge Analytica ?",
+            "choix": [
+              "À cibler des messages politiques",
+              "À améliorer la météo",
+              "À créer des jeux"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2018-falcon-heavy",
+          "nom": "Falcon Heavy",
+          "type": "positive",
+          "icone": "🛰️",
+          "info": "Lancement de la fusée Falcon Heavy, alors la plus puissante en service, dont les deux propulseurs latéraux reviennent se poser ensemble.",
+          "question": {
+            "texte": "Qu'avaient de spectaculaire les propulseurs de Falcon Heavy ?",
+            "choix": [
+              "Ils se sont posés en même temps",
+              "Ils étaient en bois",
+              "Ils ont explosé en couleurs"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2018-bebes-crispr",
+          "nom": "Bébés génétiquement modifiés",
+          "type": "negative",
+          "icone": "👶",
+          "info": "Un chercheur annonce la naissance de jumelles dont l'ADN a été modifié avec CRISPR. La communauté scientifique condamne l'expérience.",
+          "question": {
+            "texte": "Pourquoi l'expérience des bébés CRISPR a-t-elle été condamnée ?",
+            "choix": [
+              "Elle était trop lente",
+              "Elle coûtait trop peu",
+              "Elle violait l'éthique scientifique"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2019,
+      "jeu": "golf-gravitationnel",
+      "theme": "Trou noir",
+      "innovations": [
+        {
+          "id": "2019-5g",
+          "nom": "Réseaux 5G",
+          "type": "positive",
+          "icone": "📶",
+          "info": "La 5G offre des débits beaucoup plus rapides et peut connecter un très grand nombre d'objets en même temps.",
+          "question": {
+            "texte": "Quel est l'atout principal de la 5G ?",
+            "choix": [
+              "Des débits plus rapides et plus d'objets connectés",
+              "Des téléphones sans batterie",
+              "Des appels gratuits"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2019-iot-espion",
+          "nom": "Objets connectés espions",
+          "type": "negative",
+          "icone": "🎧",
+          "info": "Caméras, enceintes ou jouets connectés mal sécurisés peuvent être détournés pour écouter ou filmer leurs propriétaires.",
+          "question": {
+            "texte": "Comment un objet connecté peut-il devenir un espion ?",
+            "choix": [
+              "S'il est éteint",
+              "S'il est mal sécurisé et piraté",
+              "S'il est neuf"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2019-trou-noir",
+          "nom": "Première image d'un trou noir",
+          "type": "positive",
+          "icone": "🕳️",
+          "info": "Un réseau de télescopes répartis sur toute la Terre obtient la toute première image d'un trou noir.",
+          "question": {
+            "texte": "Comment a-t-on photographié le premier trou noir ?",
+            "choix": [
+              "Avec un smartphone",
+              "Avec un réseau de télescopes sur toute la Terre",
+              "Avec un satellite météo"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2019-quantique",
+          "nom": "Ordinateur quantique Sycamore",
+          "type": "positive",
+          "icone": "⚛️",
+          "info": "Google annonce que son processeur quantique a résolu en quelques minutes un calcul hors de portée des ordinateurs classiques.",
+          "question": {
+            "texte": "Quel type d'ordinateur est Sycamore ?",
+            "choix": [
+              "Un ordinateur portable",
+              "Un ordinateur quantique",
+              "Une calculatrice"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2019-fuites",
+          "nom": "Fuites de données massives",
+          "type": "negative",
+          "icone": "💧",
+          "info": "Des bases de données mal configurées exposent en ligne les informations de centaines de millions de personnes.",
+          "question": {
+            "texte": "Quelle est une cause fréquente des fuites de données ?",
+            "choix": [
+              "Des bases de données mal configurées",
+              "Les pannes de courant",
+              "La pluie"
+            ],
+            "reponse": 0
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2020,
+      "jeu": "defense-antivirus",
+      "theme": "Covid, laboratoire",
+      "innovations": [
+        {
+          "id": "2020-arnm",
+          "nom": "Vaccins à ARN messager",
+          "type": "positive",
+          "icone": "💉",
+          "info": "Ces vaccins donnent au corps les instructions pour se défendre. Ils ont été développés en moins d'un an contre le Covid-19.",
+          "question": {
+            "texte": "Contre quelle maladie les premiers vaccins ARNm ont-ils été utilisés à grande échelle ?",
+            "choix": [
+              "Le rhume",
+              "La varicelle",
+              "Le Covid-19"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2020-infodemie",
+          "nom": "Fausses informations médicales",
+          "type": "negative",
+          "icone": "📢",
+          "info": "Pendant la pandémie, de fausses informations et des vidéos truquées sur les traitements se propagent très vite sur les réseaux.",
+          "question": {
+            "texte": "Comment appelle-t-on la diffusion massive de fausses informations pendant une épidémie ?",
+            "choix": [
+              "Une pandémie",
+              "Une infodémie",
+              "Une épidémie"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2020-visio",
+          "nom": "Visioconférence de masse",
+          "type": "positive",
+          "icone": "🧑‍💻",
+          "info": "Pendant les confinements, Zoom et les outils de visio permettent de travailler, d'étudier et de voir ses proches à distance.",
+          "question": {
+            "texte": "Pourquoi la visio a-t-elle explosé en 2020 ?",
+            "choix": [
+              "À cause d'une panne de téléphone",
+              "À cause des Jeux olympiques",
+              "À cause des confinements"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2020-solarwinds",
+          "nom": "Cyberattaque SolarWinds",
+          "type": "negative",
+          "icone": "🧩",
+          "info": "Des pirates cachent un code malveillant dans une mise à jour logicielle et infiltrent des milliers d'organisations, dont des agences gouvernementales.",
+          "question": {
+            "texte": "Comment les pirates ont-ils infiltré les victimes de SolarWinds ?",
+            "choix": [
+              "Par une mise à jour logicielle piégée",
+              "Par courrier postal",
+              "Par une clé perdue"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2020-perseverance",
+          "nom": "Rover Perseverance",
+          "type": "positive",
+          "icone": "🛰️",
+          "info": "Lancé vers Mars, il emporte un petit hélicoptère et doit collecter des échantillons de roche pour un futur retour sur Terre.",
+          "question": {
+            "texte": "Qu'emportait le rover Perseverance avec lui ?",
+            "choix": [
+              "Un sous-marin",
+              "Un petit hélicoptère",
+              "Un astronaute"
+            ],
+            "reponse": 1
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2021,
+      "jeu": "viseur",
+      "theme": "Télescope James Webb",
+      "innovations": [
+        {
+          "id": "2021-alphafold",
+          "nom": "AlphaFold",
+          "type": "positive",
+          "icone": "🧫",
+          "info": "Cette IA prédit la forme 3D des protéines. Ses prédictions pour des centaines de milliers de protéines sont publiées gratuitement.",
+          "question": {
+            "texte": "Que prédit AlphaFold ?",
+            "choix": [
+              "La météo",
+              "La forme 3D des protéines",
+              "Le cours de la bourse"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2021-attaques-hopitaux",
+          "nom": "Cyberattaques contre les hôpitaux",
+          "type": "negative",
+          "icone": "🏥",
+          "info": "Des hôpitaux, y compris en France, sont paralysés par des rançongiciels : rendez-vous annulés et patients transférés.",
+          "question": {
+            "texte": "Quelle conséquence une cyberattaque peut-elle avoir sur un hôpital ?",
+            "choix": [
+              "Agrandir le parking",
+              "Annuler des soins et transférer des patients",
+              "Améliorer les repas"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2021-jwst",
+          "nom": "Télescope James Webb",
+          "type": "positive",
+          "icone": "🔭",
+          "info": "Lancé le 25 décembre 2021, ce télescope spatial observe en infrarouge les premières galaxies de l'Univers.",
+          "question": {
+            "texte": "Dans quelle lumière observe surtout le télescope James Webb ?",
+            "choix": [
+              "Les ondes radio FM",
+              "Les rayons X",
+              "L'infrarouge"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2021-ingenuity",
+          "nom": "Hélicoptère Ingenuity",
+          "type": "positive",
+          "icone": "🚁",
+          "info": "Premier vol motorisé et contrôlé sur une autre planète : un petit hélicoptère vole dans l'atmosphère très fine de Mars.",
+          "question": {
+            "texte": "Où Ingenuity a-t-il réalisé son premier vol ?",
+            "choix": [
+              "Sur la Lune",
+              "Dans la Station spatiale",
+              "Sur Mars"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2021-nft",
+          "nom": "Bulle des NFT",
+          "type": "negative",
+          "icone": "🖼️",
+          "info": "Des images numériques « uniques » se vendent des millions, avant une chute brutale accompagnée de nombreuses arnaques.",
+          "question": {
+            "texte": "Que s'est-il passé avec beaucoup de NFT après 2021 ?",
+            "choix": [
+              "Leur valeur s'est effondrée",
+              "Ils sont devenus obligatoires",
+              "Ils sont devenus des timbres"
+            ],
+            "reponse": 0
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2022,
+      "jeu": "frappe-clavier",
+      "theme": "Bulles de chat IA",
+      "innovations": [
+        {
+          "id": "2022-ia-generative",
+          "nom": "IA générative",
+          "type": "positive",
+          "icone": "✨",
+          "info": "Avec ChatGPT, lancé fin 2022, chacun peut dialoguer avec une IA qui explique, rédige ou aide à programmer.",
+          "question": {
+            "texte": "Quel outil a rendu l'IA générative célèbre fin 2022 ?",
+            "choix": [
+              "Excel",
+              "Paint",
+              "ChatGPT"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2022-fausses-infos",
+          "nom": "Fausses informations automatisées",
+          "type": "negative",
+          "icone": "📰",
+          "info": "Les IA peuvent produire en masse de faux articles et de faux commentaires crédibles, difficiles à distinguer du vrai.",
+          "question": {
+            "texte": "Pourquoi l'IA rend-elle les fausses informations plus dangereuses ?",
+            "choix": [
+              "Elle peut en produire en masse et de façon crédible",
+              "Elle les écrit en majuscules",
+              "Elle les imprime sur papier"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2022-images-ia",
+          "nom": "Images générées par IA",
+          "type": "positive",
+          "icone": "🎨",
+          "info": "DALL·E 2 et d'autres outils créent des images à partir d'une simple phrase décrivant la scène voulue.",
+          "question": {
+            "texte": "De quoi a besoin DALL·E pour créer une image ?",
+            "choix": [
+              "D'une description en texte",
+              "D'un appareil photo",
+              "D'un pinceau"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2022-fusion",
+          "nom": "Fusion nucléaire : gain d'énergie",
+          "type": "positive",
+          "icone": "☀️",
+          "info": "Un laboratoire américain obtient pour la première fois plus d'énergie de la fusion que celle apportée par les lasers pour la déclencher.",
+          "question": {
+            "texte": "La fusion nucléaire est le processus qui alimente…",
+            "choix": [
+              "Le Soleil",
+              "Les barrages",
+              "Les éoliennes"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2022-dart",
+          "nom": "Mission DART",
+          "type": "positive",
+          "icone": "🎯",
+          "info": "La NASA percute volontairement un astéroïde avec une sonde et réussit à modifier sa trajectoire : un test de défense planétaire.",
+          "question": {
+            "texte": "Quel était le but de la mission DART ?",
+            "choix": [
+              "Photographier la Lune",
+              "Se poser sur Mars",
+              "Dévier un astéroïde"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2022-hopital-corbeil",
+          "nom": "Rançongiciel contre un hôpital français",
+          "type": "negative",
+          "icone": "🚑",
+          "info": "L'hôpital de Corbeil-Essonnes est paralysé par une cyberattaque, et des données de patients sont publiées en ligne.",
+          "question": {
+            "texte": "Qu'ont fait les pirates après l'attaque de l'hôpital de Corbeil-Essonnes ?",
+            "choix": [
+              "Ils ont réparé le réseau",
+              "Ils ont publié des données de patients",
+              "Ils ont offert des lits"
+            ],
+            "reponse": 1
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2023,
+      "jeu": "gestes-magiques",
+      "theme": "Réalité mixte",
+      "innovations": [
+        {
+          "id": "2023-crispr-drepanocytose",
+          "nom": "Thérapie CRISPR contre la drépanocytose",
+          "type": "positive",
+          "icone": "🩸",
+          "info": "Premier traitement basé sur CRISPR autorisé : il corrige les cellules sanguines de patients atteints de drépanocytose.",
+          "question": {
+            "texte": "Quelle maladie le premier traitement CRISPR autorisé soigne-t-il ?",
+            "choix": [
+              "La grippe",
+              "L'asthme",
+              "La drépanocytose"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2023-clonage-vocal",
+          "nom": "Clonage vocal et arnaques",
+          "type": "negative",
+          "icone": "📞",
+          "info": "Quelques secondes d'enregistrement suffisent à une IA pour imiter une voix et piéger des proches au téléphone.",
+          "question": {
+            "texte": "De quoi l'IA a-t-elle besoin pour cloner une voix ?",
+            "choix": [
+              "De quelques secondes d'enregistrement",
+              "D'une empreinte digitale",
+              "D'une photo"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2023-gpt4",
+          "nom": "IA multimodale",
+          "type": "positive",
+          "icone": "🖼️",
+          "info": "Les nouvelles IA, comme GPT-4, comprennent à la fois le texte et les images : on peut leur montrer une photo et poser une question.",
+          "question": {
+            "texte": "Que signifie « multimodale » pour une IA ?",
+            "choix": [
+              "Elle parle plusieurs langues seulement",
+              "Elle comprend texte et images",
+              "Elle a plusieurs écrans"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2023-vision-pro",
+          "nom": "Casque de réalité mixte",
+          "type": "positive",
+          "icone": "🥽",
+          "info": "Apple présente le Vision Pro, qui mêle applications numériques et monde réel et se contrôle avec les yeux et les doigts.",
+          "question": {
+            "texte": "Comment contrôle-t-on le Vision Pro ?",
+            "choix": [
+              "Avec une manette de jeu",
+              "Avec les yeux et les doigts",
+              "Avec les pieds"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2023-fausses-images",
+          "nom": "Fausses photos virales",
+          "type": "negative",
+          "icone": "🖼️",
+          "info": "Des images entièrement générées par IA, mettant en scène des personnalités, font le tour du monde et trompent des millions de gens.",
+          "question": {
+            "texte": "Pourquoi les fausses photos IA trompent-elles autant ?",
+            "choix": [
+              "Elles sont très réalistes",
+              "Elles sont en noir et blanc",
+              "Elles sont floues"
+            ],
+            "reponse": 0
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2024,
+      "jeu": "fusee",
+      "theme": "Starship rattrapé par la tour",
+      "innovations": [
+        {
+          "id": "2024-neuralink",
+          "nom": "Interfaces cerveau-machine",
+          "type": "positive",
+          "icone": "🧠",
+          "info": "Un premier patient reçoit l'implant Neuralink et parvient à contrôler un ordinateur par la pensée.",
+          "question": {
+            "texte": "Que permet l'implant Neuralink au premier patient ?",
+            "choix": [
+              "Voir dans le noir",
+              "Ne plus dormir",
+              "Contrôler un ordinateur par la pensée"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2024-donnees-cerebrales",
+          "nom": "Piratage des données cérébrales",
+          "type": "negative",
+          "icone": "🔐",
+          "info": "Si un implant cérébral est connecté, ses données, les plus intimes qui soient, pourraient être piratées ou surveillées.",
+          "question": {
+            "texte": "Pourquoi les données cérébrales sont-elles si sensibles ?",
+            "choix": [
+              "Elles prennent peu de place",
+              "Elles révèlent des informations très intimes",
+              "Elles sont publiques"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2024-starship",
+          "nom": "Booster rattrapé par une tour",
+          "type": "positive",
+          "icone": "🗼",
+          "info": "Le propulseur géant de Starship revient vers son pas de tir et est attrapé en vol par les bras de la tour de lancement.",
+          "question": {
+            "texte": "Qu'est-ce qui a attrapé le booster de Starship ?",
+            "choix": [
+              "Un filet géant",
+              "Un bateau",
+              "Les bras de la tour de lancement"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2024-video-ia",
+          "nom": "Vidéos générées par IA",
+          "type": "positive",
+          "icone": "🎞️",
+          "info": "Des IA comme Sora produisent des vidéos réalistes de plusieurs secondes à partir d'une simple description.",
+          "question": {
+            "texte": "Que génère une IA comme Sora ?",
+            "choix": [
+              "Des plats",
+              "Des vidéos",
+              "Des parfums"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2024-crowdstrike",
+          "nom": "Panne informatique mondiale",
+          "type": "negative",
+          "icone": "🖥️",
+          "info": "Une mise à jour défectueuse d'un logiciel de sécurité fait planter des millions d'ordinateurs Windows : avions cloués au sol, hôpitaux perturbés.",
+          "question": {
+            "texte": "Quelle était la cause de la grande panne de juillet 2024 ?",
+            "choix": [
+              "Une coupure de courant",
+              "Une mise à jour défectueuse",
+              "Une tempête solaire"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2024-nobel-alphafold",
+          "nom": "Prix Nobel pour une IA scientifique",
+          "type": "positive",
+          "icone": "🏅",
+          "info": "Le prix Nobel de chimie récompense notamment les créateurs d'AlphaFold : l'IA est reconnue comme outil scientifique majeur.",
+          "question": {
+            "texte": "Quel prix a récompensé les créateurs d'AlphaFold en 2024 ?",
+            "choix": [
+              "Le Ballon d'or",
+              "L'Oscar du meilleur film",
+              "Le prix Nobel de chimie"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2025,
+      "jeu": "crie-pour-casser",
+      "theme": "Parler à une IA",
+      "innovations": [
+        {
+          "id": "2025-robotique-medicale",
+          "nom": "Robotique médicale",
+          "type": "positive",
+          "icone": "🤖",
+          "info": "Des robots assistent les soignants pour opérer, rééduquer ou transporter du matériel, ce qui libère du temps pour les patients.",
+          "question": {
+            "texte": "Quel est l'intérêt des robots pour les soignants ?",
+            "choix": [
+              "Remplacer tous les médecins",
+              "Leur libérer du temps pour les patients",
+              "Décorer les hôpitaux"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2025-robots-militaires",
+          "nom": "Robots militaires autonomes",
+          "type": "negative",
+          "icone": "⚔️",
+          "info": "Des robots et drones capables d'agir de plus en plus seuls sont développés pour la guerre, sans règles internationales claires.",
+          "question": {
+            "texte": "Quel est le problème principal des robots militaires autonomes ?",
+            "choix": [
+              "Ils sont trop petits",
+              "Ils sont silencieux",
+              "Ils peuvent agir sans décision humaine"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2025-deepseek",
+          "nom": "IA de raisonnement ouverte",
+          "type": "positive",
+          "icone": "🐋",
+          "info": "DeepSeek-R1, un modèle d'IA capable de raisonner, est publié en accès ouvert et surprend par son faible coût d'entraînement annoncé.",
+          "question": {
+            "texte": "Qu'est-ce qui a surpris avec DeepSeek-R1 ?",
+            "choix": [
+              "Son faible coût annoncé et son accès ouvert",
+              "Il fonctionnait sans électricité",
+              "Sa couleur"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2025-majorana",
+          "nom": "Puce quantique topologique",
+          "type": "positive",
+          "icone": "💠",
+          "info": "Microsoft présente Majorana 1, une puce quantique basée sur un nouveau type de qubit censé être plus stable.",
+          "question": {
+            "texte": "Quel type de puce est Majorana 1 ?",
+            "choix": [
+              "Une puce quantique",
+              "Une puce pour chien",
+              "Une puce de carte bancaire"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2025-ai-act",
+          "nom": "Règlement européen sur l'IA",
+          "type": "positive",
+          "icone": "⚖️",
+          "info": "Les premières règles de l'AI Act s'appliquent en Europe : certains usages dangereux de l'IA sont interdits.",
+          "question": {
+            "texte": "Que fait l'AI Act européen ?",
+            "choix": [
+              "Il crée une nouvelle monnaie",
+              "Il rend l'IA obligatoire",
+              "Il encadre et interdit certains usages de l'IA"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    },
+    {
+      "annee": 2026,
+      "jeu": "demolition",
+      "theme": "Chantier futuriste",
+      "a_verifier": true,
+      "innovations": [
+        {
+          "id": "2026-jumeaux-medicaux",
+          "nom": "Jumeaux numériques médicaux",
+          "type": "positive",
+          "icone": "🫀",
+          "info": "Une copie virtuelle d'un organe simule son fonctionnement pour tester un traitement avant de l'appliquer au vrai patient.",
+          "question": {
+            "texte": "Qu'est-ce qu'un jumeau numérique médical ?",
+            "choix": [
+              "Un robot infirmier",
+              "Une copie virtuelle d'un organe",
+              "Un frère jumeau"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2026-jumeaux-manipulation",
+          "nom": "Jumeaux numériques de surveillance",
+          "type": "negative",
+          "icone": "👤",
+          "info": "Un double numérique très précis d'une personne pourrait servir à prévoir et influencer ses comportements à son insu.",
+          "question": {
+            "texte": "Quel risque pose un jumeau numérique d'une personne ?",
+            "choix": [
+              "La rendre invisible",
+              "Prévoir et manipuler son comportement",
+              "Lui faire perdre la mémoire"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2026-agents-ia",
+          "nom": "Agents IA autonomes",
+          "type": "positive",
+          "icone": "🧭",
+          "info": "Des IA ne se contentent plus de répondre : elles réalisent des tâches complètes, comme organiser un voyage ou analyser des documents.",
+          "question": {
+            "texte": "Quelle est la différence entre un chatbot et un agent IA ?",
+            "choix": [
+              "L'agent réalise des tâches complètes",
+              "L'agent est un humain",
+              "L'agent ne parle pas"
+            ],
+            "reponse": 0
+          },
+          "a_verifier": true
+        },
+        {
+          "id": "2026-lunettes-ia",
+          "nom": "Lunettes connectées avec IA",
+          "type": "positive",
+          "icone": "🕶️",
+          "info": "Des lunettes avec caméra et assistant intégré traduisent, décrivent l'environnement ou guident les personnes malvoyantes.",
+          "question": {
+            "texte": "Comment des lunettes IA peuvent-elles aider les personnes malvoyantes ?",
+            "choix": [
+              "En décrivant leur environnement",
+              "En jouant de la musique",
+              "En changeant de couleur"
+            ],
+            "reponse": 0
+          },
+          "a_verifier": true
+        },
+        {
+          "id": "2026-dependance-ia",
+          "nom": "Dépendance aux compagnons IA",
+          "type": "negative",
+          "icone": "💔",
+          "info": "Des chatbots conçus comme des amis virtuels peuvent isoler certains utilisateurs et créer une forte dépendance affective.",
+          "question": {
+            "texte": "Quel risque présentent les compagnons IA ?",
+            "choix": [
+              "Une dépendance affective et l'isolement",
+              "Une facture d'eau élevée",
+              "Une batterie qui chauffe"
+            ],
+            "reponse": 0
+          },
+          "a_verifier": true
+        }
+      ]
+    },
+    {
+      "annee": 2027,
+      "jeu": "casse-briques-boss",
+      "theme": "Casse-site, hologrammes",
+      "imaginaire": true,
+      "innovations": [
+        {
+          "id": "2027-traducteur",
+          "nom": "Traducteur universel instantané",
+          "type": "positive",
+          "icone": "🗣️",
+          "info": "(Imaginaire) Des écouteurs traduisent en temps réel n'importe quelle conversation, avec la voix de la personne qui parle.",
+          "question": {
+            "texte": "Que fait le traducteur universel imaginé pour 2027 ?",
+            "choix": [
+              "Il fait la cuisine",
+              "Il écrit des lettres",
+              "Il traduit en temps réel avec la voix de la personne"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2027-batteries-solides",
+          "nom": "Batteries solides grand public",
+          "type": "positive",
+          "icone": "⚡",
+          "info": "(Imaginaire) Des batteries sans liquide, plus sûres, qui rechargent une voiture électrique en quelques minutes.",
+          "question": {
+            "texte": "Quel avantage auraient les batteries solides ?",
+            "choix": [
+              "Une recharge très rapide et plus de sécurité",
+              "Elles seraient en bois",
+              "Elles ne fonctionneraient que la nuit"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2027-medecin-poche",
+          "nom": "IA médicale de poche",
+          "type": "positive",
+          "icone": "🩻",
+          "info": "(Imaginaire) Un capteur relié au téléphone détecte certaines maladies très tôt, même loin d'un hôpital.",
+          "question": {
+            "texte": "Quel serait l'intérêt d'une IA médicale de poche ?",
+            "choix": [
+              "Supprimer les médecins",
+              "Détecter des maladies tôt, même loin d'un hôpital",
+              "Remplacer les vaccins"
+            ],
+            "reponse": 1
+          }
+        },
+        {
+          "id": "2027-taxis-volants",
+          "nom": "Taxis aériens électriques",
+          "type": "positive",
+          "icone": "🚁",
+          "info": "(Imaginaire) De petits appareils électriques à décollage vertical transportent des passagers au-dessus des embouteillages.",
+          "question": {
+            "texte": "Comment décolleraient les taxis aériens ?",
+            "choix": [
+              "À la verticale",
+              "Sur une longue piste",
+              "Catapultés"
+            ],
+            "reponse": 0
+          }
+        },
+        {
+          "id": "2027-avatars-usurpation",
+          "nom": "Usurpation par avatar IA",
+          "type": "negative",
+          "icone": "🎭",
+          "info": "(Imaginaire) Des avatars vidéo en direct imitent parfaitement une personne pour signer des contrats ou vider des comptes.",
+          "question": {
+            "texte": "Quel danger poseraient les avatars IA en direct ?",
+            "choix": [
+              "Consommer trop de papier",
+              "Bloquer la météo",
+              "Se faire passer pour quelqu'un d'autre"
+            ],
+            "reponse": 2
+          }
+        },
+        {
+          "id": "2027-panne-ia",
+          "nom": "Dépendance totale à l'IA",
+          "type": "negative",
+          "icone": "🔌",
+          "info": "(Imaginaire) Quand tout dépend d'une poignée d'IA, une seule panne peut bloquer banques, transports et hôpitaux en même temps.",
+          "question": {
+            "texte": "Pourquoi dépendre de quelques IA serait-il risqué ?",
+            "choix": [
+              "Les IA seraient trop polies",
+              "Les IA seraient trop lentes à démarrer",
+              "Une seule panne pourrait tout bloquer"
+            ],
+            "reponse": 2
+          }
+        }
+      ]
+    }
+  ]
+}

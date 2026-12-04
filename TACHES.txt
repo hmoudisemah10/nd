@@ -1,0 +1,160 @@
+=====================================================================
+  CASSE-SITE : 2006 -> 2027  —  LISTE DES TÂCHES
+=====================================================================
+
+RÈGLES DE MISE À JOUR (pour l'agent) :
+- Avant de commencer une tâche : remplacer [ ] par [~]  (en cours).
+- Quand la tâche est terminée ET testée dans le navigateur : remplacer par [x].
+- Si une tâche est bloquée : remplacer par [!] et écrire la raison
+  sur la ligne suivante, précédée de "    -> BLOQUÉ : ".
+- Ne jamais supprimer une tâche. Ajouter les nouvelles tâches
+  découvertes à la fin de la phase concernée.
+- Mettre à jour ce fichier APRÈS CHAQUE tâche, puis mettre à jour
+  la section "AVANCEMENT" en bas du fichier.
+- Toujours suivre l'ordre des phases.
+- Tout faire soi-même (voir §2 bis du prompt). Ne demander à
+  l'utilisateur QUE les connexions de compte (Supabase, Vercel),
+  une seule fois chacune.
+
+Légende : [ ] à faire   [~] en cours   [x] terminé   [!] bloqué
+
+---------------------------------------------------------------------
+PHASE 1 — SOCLE
+---------------------------------------------------------------------
+[x] 1.01  Installer les dépendances (next@latest >= 16.4.1 vérifié avec npx next --version, phaser, zustand, zod, @supabase/supabase-js, @supabase/ssr, tsx) + "engines": {"node": ">=20.9"}
+[x] 1.02  Créer la structure de dossiers (app/casse-site, components/game, game/core, game/scenes, lib, store, types, supabase, scripts)
+[x] 1.03  Vérifier que data/innovations.json est présent
+[x] 1.04  Types TypeScript (types/innovation.ts)
+[x] 1.05  Validation Zod du JSON au chargement
+[x] 1.06  lib/data.ts : chargement des innovations (JSON local pour l'instant)
+[x] 1.07  Store Zustand avec persist (année, vies, score, innovations débloquées, mode démo, muet)
+[x] 1.08  EventBus typé Phaser <-> React
+[x] 1.09  Classe BaseMiniGame (init, loseLife, pause/resume, nettoyage)
+[x] 1.10  Classe InnovationTarget (résistance, fissures, couleur, barre de vie, vibration, explosion, halo +/-)
+[x] 1.11  difficulty.ts (résistance, vitesse, mouvement, chrono, secondaires, malus)
+[x] 1.12  themes.ts : thèmes 2006, 2014, 2020, 2027
+[x] 1.13  Synthé sonore Web Audio (impact, explosion, victoire, échec) + muet (M)
+[x] 1.14  GameCanvas.tsx (Phaser client only, dynamic import ssr:false)
+[x] 1.15  registry.ts (jeu -> scène, avec fallback casse-briques)
+[x] 1.16  HUD (année, vies, score, chrono, bonus actif, mini-frise, pause, muet)
+[x] 1.17  InnovationPopup (pause du jeu, 10 s, bouton Continuer, style selon thème)
+[x] 1.18  QuestionPopup (innovation aléatoire parmi les cassées, choix mélangés, feedback)
+[x] 1.19  LevelIntro (écran d'intro de l'année)
+[x] 1.20  Écrans échec / réussite / victoire finale
+[x] 1.21  Logique de progression : réussite +1, échec -2 (minimum 2006)
+[x] 1.22  Calcul du score (+10 coup, +100 cible, +500 bonne réponse, bonus temps)
+[x] 1.23  Menu pause (Reprendre / Recommencer l'année / Quitter)
+[x] 1.24  Mode démo (choix de l'année, vies infinies, touche N, ?annee=XXXX&demo=1)
+[x] 1.25  Scène de test : cycle complet casser -> popup -> question -> année suivante/précédente
+[x] 1.26  TEST : cycle complet validé dans le navigateur
+
+---------------------------------------------------------------------
+PHASE 2 — SUPABASE
+---------------------------------------------------------------------
+[x] 2.01  Accès Supabase : MCP Supabase disponible, sinon SUPABASE_ACCESS_TOKEN (demander UNE fois si absent)
+[x] 2.02  Créer le projet Supabase "casse-site" (région Europe, plan gratuit) et attendre qu'il soit actif
+[x] 2.03  supabase/migrations/0001_init.sql (annees, innovations, joueurs, progression, parties, reponses)
+[x] 2.04  Politiques RLS sur toutes les tables (dans la migration)
+[x] 2.05  Vue "classement" (top 20) (dans la migration)
+[x] 2.06  Appliquer la migration sur le projet Supabase
+[x] 2.07  scripts/generate-seed.ts + npm run seed:generate -> supabase/seed.sql
+[x] 2.08  Appliquer seed.sql et vérifier : count(innovations) = nombre du JSON
+[x] 2.09  Activer la connexion anonyme (Management API, sinon dashboard via le navigateur)
+[x] 2.10  Récupérer URL + clé publique, écrire .env.local, vérifier .gitignore, créer .env.example
+[x] 2.11  Lancer les advisors de sécurité et corriger les alertes RLS
+[x] 2.12  lib/supabase/client.ts et server.ts
+[x] 2.13  Connexion anonyme + choix du pseudo dans l'application
+[x] 2.14  lib/data.ts : lecture depuis Supabase avec fallback JSON
+[x] 2.15  Synchronisation progression / score / innovations débloquées
+[x] 2.16  Enregistrement des réponses (table reponses)
+[x] 2.17  Enregistrement des parties (table parties)
+[x] 2.18  Mode dégradé : le jeu marche sans Supabase
+[x] 2.19  TEST : jeu avec Supabase ET sans Supabase (navigateur intégré)
+
+---------------------------------------------------------------------
+PHASE 3 — JEUX PRIORITAIRES (DÉMO)
+---------------------------------------------------------------------
+[ ] 3.01  2006 — casse-briques (pixel art + tutoriel)
+[ ] 3.02  TEST 2006
+[ ] 3.03  2014 — pic-a-glace (timing, glaçons, bonus seau-glace)
+[ ] 3.04  TEST 2014
+[ ] 3.05  2020 — defense-antivirus (tower defense, caisses-innovations, confinement, cloud)
+[ ] 3.06  TEST 2020
+[ ] 3.07  Ajouter data-breakable sur au moins 10 éléments de la page d'accueil
+[ ] 3.08  2027 — casse-briques-boss (Casse-Site, cœur de l'IA, phases, reconstruction du site)
+[ ] 3.09  TEST 2027
+[ ] 3.10  CasseSiteEntry : bouton sur le site national
+[ ] 3.11  Easter egg code Konami
+[ ] 3.12  Menu /casse-site (Jouer, Continuer, Classement, Frise, Mode démo, pseudo)
+[ ] 3.13  TEST : parcours complet depuis le site national
+
+---------------------------------------------------------------------
+PHASE 4 — AUTRES JEUX
+---------------------------------------------------------------------
+[ ] 4.01  tranche-tout — 2007 (écrans tactiles, appel-entrant)
+[ ] 4.02  tranche-tout — 2013 (flat design)
+[ ] 4.03  TEST tranche-tout
+[ ] 4.04  lance-pierre — 2008 (coffres-forts, krach)
+[ ] 4.05  lance-pierre — 2016 (carte GPS, capsules, ia)
+[ ] 4.06  TEST lance-pierre
+[ ] 4.07  demolition — 2009 (blocs enchaînés, 4g)
+[ ] 4.08  demolition — 2026 (immeubles de verre, bug-glitch)
+[ ] 4.09  TEST demolition
+[ ] 4.10  viseur — 2010 (appareil photo, flash)
+[ ] 4.11  viseur — 2021 (James Webb, infrarouge)
+[ ] 4.12  TEST viseur
+[ ] 4.13  invasion-cookies — 2018 (vaisseaux-mères, bannière cookies)
+[ ] 4.14  TEST invasion-cookies
+[ ] 4.15  frappe-clavier — 2022 (bulles de chat, hallucination)
+[ ] 4.16  TEST frappe-clavier
+[ ] 4.17  golf-gravitationnel — 2019 (trou noir, 5g)
+[ ] 4.18  TEST golf-gravitationnel
+[ ] 4.19  fusee — 2015 (barge, carburant)
+[ ] 4.20  fusee — 2024 (tour, carburant)
+[ ] 4.21  TEST fusee
+[ ] 4.22  crie-pour-casser — 2011 (micro + fallback Espace, echo)
+[ ] 4.23  crie-pour-casser — 2025 (mot-clé vocal + fallback clavier, ia)
+[ ] 4.24  TEST crie-pour-casser
+[ ] 4.25  laser-miroirs — 2012 (Mars, wifi, tempête de sable)
+[ ] 4.26  TEST laser-miroirs
+[ ] 4.27  battle-royale — 2017 (robots-chefs, zone, munitions-or)
+[ ] 4.28  TEST battle-royale
+[ ] 4.29  gestes-magiques — 2023 ($1 Unistroke Recognizer)
+[ ] 4.30  TEST gestes-magiques
+[ ] 4.31  Compléter les thèmes visuels des 22 années
+[ ] 4.32  TEST : les 22 années sont jouables du début à la fin
+
+---------------------------------------------------------------------
+PHASE 5 — FINITIONS
+---------------------------------------------------------------------
+[ ] 5.01  Bonus/malus de toutes les années vérifiés
+[ ] 5.02  Page frise /casse-site/frise (débloquées + silhouettes, filtre +/-)
+[ ] 5.03  Page classement /casse-site/classement
+[ ] 5.04  Sons pour chaque thème
+[ ] 5.05  Animations de transition entre années (rembobinage en cas d'échec)
+[ ] 5.06  Accessibilité (prefers-reduced-motion, clavier, contraste)
+[ ] 5.07  Responsive + message mobile
+[ ] 5.08  Vérifier l'absence de fuites mémoire entre scènes
+[ ] 5.09  ESLint sans erreur
+[ ] 5.09b Vérifier les 5 règles de compatibilité Vercel du prompt (§2) : pas d'output export, Phaser client only, pas de route API, micro après clic + fallback, engines + .nvmrc
+[ ] 5.10  npm run build sans erreur
+[ ] 5.11  README complet
+[ ] 5.12  Accès Vercel : MCP Vercel disponible, sinon VERCEL_TOKEN / npx vercel login (demander UNE fois si absent)
+[ ] 5.13  Lier le projet Vercel et ajouter les variables d'environnement (production + preview)
+[ ] 5.14  Déployer en production (npx vercel --prod)
+[ ] 5.15  TEST FINAL sur l'URL de production (navigateur intégré) + URL ajoutée au README
+[ ] 5.16  Répétition de la démo de 5 minutes (mode démo : 2006 -> 2014 -> 2020 -> 2027)
+
+---------------------------------------------------------------------
+AVANCEMENT (à mettre à jour après chaque tâche)
+---------------------------------------------------------------------
+Phase 1 : 26 / 26
+Phase 2 : 19 / 19
+Phase 3 : 0 / 13
+Phase 4 : 0 / 32
+Phase 5 : 0 / 17
+TOTAL   : 45 / 107
+
+Dernière tâche terminée : 2.19
+Prochaine tâche         : 3.01
+Notes / problèmes       : Phases 1 et 2 validées en Chrome headless (en ligne + hors ligne), lint et build Next.js 16.5.0 OK.
