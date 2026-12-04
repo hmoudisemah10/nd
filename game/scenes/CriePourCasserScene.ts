@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface TargetTimer {
@@ -18,10 +19,11 @@ const KEYWORDS_2025 = ["robot", "quantique", "ia", "futur", "raison", "ethique"]
 export class CriePourCasserScene extends BaseMiniGame {
   private targetTimers: TargetTimer[] = [];
   private selectedIdx = 0;
-  private selectionRing!: Phaser.GameObjects.Rectangle;
   private volumeLevel = 0;
   private holdAboveMs = 0;
-  private volumeFill!: Phaser.GameObjects.Rectangle;
+  private volumeFill?: Phaser.GameObjects.Rectangle;
+  private waveGraphics?: Phaser.GameObjects.Graphics;
+  private wavePhase = 0;
   private spaceKey?: Phaser.Input.Keyboard.Key;
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private isHoldingButton = false;
@@ -62,27 +64,54 @@ export class CriePourCasserScene extends BaseMiniGame {
     const isAi2025 = annee === 2025;
 
     if (isAi2025) {
-      const orb = this.add.circle(480, 260, 80, 0x6366f1, 0.2).setStrokeStyle(2, 0x38bdf8, 0.6);
-      this.tweens.add({ targets: orb, scale: 1.15, duration: 1200, yoyo: true, repeat: -1 });
+      // Aurora glowing violet/white concentric AI orb (PDF p.20)
+      this.add.circle(480, 240, 128, 0x7b5cff, 0.14);
+      this.add.circle(480, 240, 102, 0xc7b8ff, 0.22);
+      const orb = this.add.circle(480, 240, 76, 0x8b6dff, 0.92);
+      this.add.circle(464, 218, 28, 0xffffff, 0.38);
+      this.tweens.add({ targets: orb, scale: 1.08, duration: 1300, yoyo: true, repeat: -1 });
+    } else {
+      // 2011 Sine wave + glowing purple mic orb at center-bottom (PDF p.6)
+      this.waveGraphics = this.add.graphics().setDepth(4);
+      this.add.circle(480, 444, 52, 0x7b3fe4, 0.24);
+      this.add.circle(480, 444, 40, 0x7b3fe4, 0.95).setInteractive({ useHandCursor: true })
+        .on(Phaser.Input.Events.POINTER_DOWN, () => {
+          this.isHoldingButton = true;
+        });
+      renderLucideToPhaserTexture(
+        this,
+        "ui:mic",
+        { color: "#FFFFFF", strokeWidth: 2, size: 28 },
+        (key) => {
+          if (!this.sys || !this.textures.exists(key)) return;
+          this.add.image(480, 444, key).setDepth(6);
+        }
+      );
     }
 
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "← → ou Clic pour viser • Maintenez ESPACE (ou CRIER) 1 s pour envoyer une onde !"
-    );
-
-    this.selectionRing = this.add
-      .rectangle(0, 0, 102, 92)
-      .setStrokeStyle(3, 0xe879f9, 1)
-      .setVisible(false);
-
-    const spacing = Math.min(165, 780 / Math.max(1, innovations.length));
-    const startX = 480 - ((innovations.length - 1) * spacing) / 2;
     const maxTimerMs = 19000;
 
     innovations.forEach((inn, idx) => {
-      const x = startX + idx * spacing;
-      const y = idx % 2 === 0 ? 175 : 230;
+      let x = 480;
+      let y = 160;
+      if (isAi2025) {
+        // Pills placed around the central AI orb (PDF p.20)
+        const slots = [
+          [185, 130],
+          [775, 130],
+          [185, 345],
+          [775, 345],
+          [480, 62],
+        ];
+        [x, y] = slots[idx % slots.length];
+      } else {
+        // 2011 Speech bubbles in 2 clean rows (PDF p.6)
+        const row = idx < 3 ? 0 : 1;
+        const col = idx < 3 ? idx : idx - 3;
+        x = row === 0 ? 185 + col * 295 : 295 + col * 365;
+        y = row === 0 ? 115 : 230;
+      }
+
       const target = new InnovationTarget({
         scene: this,
         x,
@@ -90,6 +119,8 @@ export class CriePourCasserScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: isAi2025 ? 195 : 210,
+        height: isAi2025 ? 56 : 74,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => {
           const entry = this.targetTimers.find((e) => e.target === t);
@@ -101,7 +132,7 @@ export class CriePourCasserScene extends BaseMiniGame {
       });
       this.registerTarget(target);
 
-      const ring = this.add.graphics();
+      const ring = this.add.graphics().setDepth(8);
       this.targetTimers.push({ target, remainingMs: maxTimerMs, maxMs: maxTimerMs, ring });
 
       target.on(Phaser.Input.Events.POINTER_DOWN, () => {
@@ -109,58 +140,76 @@ export class CriePourCasserScene extends BaseMiniGame {
         const idxInTargets = this.targets.indexOf(target);
         if (idxInTargets >= 0) {
           this.selectedIdx = idxInTargets;
-          this.updateSelectionRing();
+          this.updateSelectionHighlight();
         }
       });
     });
 
     this.selectNextValid();
 
-    // Volume bar
-    this.add.text(230, 392, "Jauge d'onde (seuil 65 %) :", { fontSize: "12px", color: "#e2e8f0" });
-    this.add.rectangle(480, 422, 500, 26, 0x1e293b).setStrokeStyle(2, 0x94a3b8);
-    this.volumeFill = this.add.rectangle(232, 422, 0, 22, 0xe879f9).setOrigin(0, 0.5);
-    this.add.rectangle(232 + 500 * 0.65, 422, 3, 32, 0x4ade80);
+    if (!isAi2025) {
+      // 2011 Bottom-left threshold gauge + prompt (PDF p.6)
+      this.add.text(56, 404, "Volume — tiens 1 seconde au-dessus du seuil", {
+        fontFamily: theme.canvasFont,
+        fontSize: "12px",
+        color: "#CBD5E1",
+      });
+      this.add.rectangle(206, 434, 300, 14, 0x312c3c).setStrokeStyle(1, 0x4a4258);
+      this.volumeFill = this.add.rectangle(58, 434, 0, 10, 0xb88cff).setOrigin(0, 0.5);
+      this.add.rectangle(58 + 300 * 0.65, 434, 2, 22, 0xffffff);
+      this.add.text(56, 452, "Pas de micro ? Maintiens Espace", {
+        fontFamily: theme.canvasFont,
+        fontSize: "11px",
+        color: "#94A3B8",
+      });
 
-    // Explicit click button for microphone (Compatibility Rule #4)
-    const micBtn = this.add
-      .rectangle(270, 484, 210, 40, 0x334155, 0.95)
-      .setStrokeStyle(1.5, 0x38bdf8, 0.9)
-      .setInteractive({ useHandCursor: true });
-    this.micStatusText = this.add
-      .text(270, 484, "🎙️ Activer le micro", { fontSize: "13px", color: "#e0f2fe", fontStyle: "bold" })
-      .setOrigin(0.5);
-
-    micBtn.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      void this.enableMicrophone();
-    });
-
-    // Fallback hold button
-    const shoutBtn = this.add
-      .rectangle(640, 484, 260, 40, 0x9333ea, 0.95)
-      .setStrokeStyle(2, 0xf0abfc, 0.95)
-      .setInteractive({ useHandCursor: true });
-    this.add
-      .text(640, 484, "🔊 CRIER [Maintenir ESPACE]", { fontSize: "13px", color: "#ffffff", fontStyle: "bold" })
-      .setOrigin(0.5);
-
-    shoutBtn.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      this.isHoldingButton = true;
-    });
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
-      this.isHoldingButton = false;
-    });
-
-    if (isAi2025) {
-      this.activeKeyword = KEYWORDS_2025[0];
-      this.keywordText = this.add
-        .text(480, 344, `Mot-clé IA (x2 dégâts) : tapez "${this.activeKeyword.toUpperCase()}"`, {
-          fontSize: "14px",
-          color: "#a5f3fc",
-          backgroundColor: "rgba(15,23,42,0.8)",
-          padding: { x: 10, y: 4 },
+      const micBtn = this.add
+        .rectangle(745, 444, 210, 38, 0x2e2938, 0.95)
+        .setStrokeStyle(1.5, 0xb88cff, 0.85)
+        .setInteractive({ useHandCursor: true });
+      this.micStatusText = this.add
+        .text(745, 444, "Activer le micro", {
+          fontFamily: theme.canvasFont,
+          fontSize: "13px",
+          color: "#F8FAFC",
+          fontStyle: "bold",
         })
         .setOrigin(0.5);
+      micBtn.on(Phaser.Input.Events.POINTER_DOWN, () => {
+        void this.enableMicrophone();
+      });
+    } else {
+      // 2025 White pill keyword + equalizer waveform bars + mic pill (PDF p.20)
+      this.activeKeyword = KEYWORDS_2025[0];
+      this.keywordText = this.add
+        .text(480, 412, `Dis : « ${this.activeKeyword} »`, {
+          fontFamily: theme.canvasFont,
+          fontSize: "15px",
+          color: "#0D0B1F",
+          backgroundColor: "#FFFFFF",
+          padding: { x: 20, y: 8 },
+          fontStyle: "bold",
+        })
+        .setOrigin(0.5)
+        .setDepth(10);
+
+      this.waveGraphics = this.add.graphics().setDepth(10);
+
+      const micBtn = this.add
+        .rectangle(790, 488, 210, 36, 0x1b173a, 0.9)
+        .setStrokeStyle(1.5, 0x7ef0d4, 0.85)
+        .setInteractive({ useHandCursor: true });
+      this.micStatusText = this.add
+        .text(790, 488, "Activer micro / Espace", {
+          fontFamily: theme.canvasFont,
+          fontSize: "12px",
+          color: "#7EF0D4",
+          fontStyle: "bold",
+        })
+        .setOrigin(0.5);
+      micBtn.on(Phaser.Input.Events.POINTER_DOWN, () => {
+        void this.enableMicrophone();
+      });
 
       this.keyListener = (e: KeyboardEvent) => {
         if (this.isPopupOpen || this.isExternalPaused) return;
@@ -172,11 +221,15 @@ export class CriePourCasserScene extends BaseMiniGame {
           this.keywordBuffer = "";
           this.sendSonicWave(2);
           this.activeKeyword = KEYWORDS_2025[Phaser.Math.Between(0, KEYWORDS_2025.length - 1)];
-          this.keywordText?.setText(`Mot-clé IA (x2 dégâts) : tapez "${this.activeKeyword.toUpperCase()}"`);
+          this.keywordText?.setText(`Dis : « ${this.activeKeyword} »`);
         }
       };
       window.addEventListener("keydown", this.keyListener);
     }
+
+    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
+      this.isHoldingButton = false;
+    });
 
     this.spaceKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     this.cursors = this.input.keyboard?.createCursorKeys();
@@ -192,7 +245,9 @@ export class CriePourCasserScene extends BaseMiniGame {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new Ctx();
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -204,7 +259,7 @@ export class CriePourCasserScene extends BaseMiniGame {
       this.analyser = analyser;
       this.micData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
       this.micActive = true;
-      this.micStatusText.setText("🎙️ Micro actif !");
+      this.micStatusText.setText("Micro actif !");
     } catch {
       this.micStatusText.setText("Micro refusé (Utilisez Espace)");
     }
@@ -216,9 +271,7 @@ export class CriePourCasserScene extends BaseMiniGame {
       this.keyListener = undefined;
     }
     if (this.micStream) {
-      for (const track of this.micStream.getTracks()) {
-        track.stop();
-      }
+      for (const track of this.micStream.getTracks()) track.stop();
       this.micStream = null;
     }
     if (this.audioCtx) {
@@ -232,18 +285,17 @@ export class CriePourCasserScene extends BaseMiniGame {
     const idx = this.targets.findIndex((t) => !t.broken && t.active);
     if (idx >= 0) {
       this.selectedIdx = idx;
-      this.updateSelectionRing();
-    } else {
-      this.selectionRing.setVisible(false);
+      this.updateSelectionHighlight();
     }
   }
 
-  private updateSelectionRing(): void {
-    const t = this.targets[this.selectedIdx];
-    if (t && !t.broken && t.active) {
-      this.selectionRing.setPosition(t.x, t.y).setVisible(true);
-      sound.playClick();
-    }
+  private updateSelectionHighlight(): void {
+    this.targets.forEach((t, i) => {
+      if (t.active && !t.broken) {
+        t.setTargetSelected(i === this.selectedIdx);
+      }
+    });
+    sound.playClick();
   }
 
   private sendSonicWave(damage: number): void {
@@ -254,7 +306,7 @@ export class CriePourCasserScene extends BaseMiniGame {
     }
     if (!target) return;
 
-    const ring = this.add.circle(480, 422, 18, 0xe879f9, 0.7);
+    const ring = this.add.circle(480, 422, 18, 0xb88cff, 0.7);
     this.tweens.add({
       targets: ring,
       x: target.x,
@@ -272,13 +324,15 @@ export class CriePourCasserScene extends BaseMiniGame {
   update(_time: number, delta: number): void {
     if (this.isPopupOpen || this.isExternalPaused) return;
     const dt = delta / 1000;
+    const isAi2025 = this.levelData.annee === 2025;
+    this.wavePhase += dt * 4;
 
     if (this.cursors && Phaser.Input.Keyboard.JustDown(this.cursors.left)) {
       for (let step = 1; step <= this.targets.length; step += 1) {
         const candidate = (this.selectedIdx - step + this.targets.length) % this.targets.length;
         if (!this.targets[candidate].broken) {
           this.selectedIdx = candidate;
-          this.updateSelectionRing();
+          this.updateSelectionHighlight();
           break;
         }
       }
@@ -287,21 +341,18 @@ export class CriePourCasserScene extends BaseMiniGame {
         const candidate = (this.selectedIdx + step) % this.targets.length;
         if (!this.targets[candidate].broken) {
           this.selectedIdx = candidate;
-          this.updateSelectionRing();
+          this.updateSelectionHighlight();
           break;
         }
       }
     }
 
-    // Read mic or Space fallback
     let inputLevel = 0;
     if (this.micActive && this.analyser && this.micData) {
       this.analyser.getByteFrequencyData(this.micData);
       let sum = 0;
-      for (let i = 0; i < this.micData.length; i += 1) {
-        sum += this.micData[i];
-      }
-      inputLevel = Math.min(1, (sum / this.micData.length) / 75);
+      for (let i = 0; i < this.micData.length; i += 1) sum += this.micData[i];
+      inputLevel = Math.min(1, sum / this.micData.length / 75);
     }
 
     if (this.spaceKey?.isDown || this.isHoldingButton) {
@@ -316,7 +367,34 @@ export class CriePourCasserScene extends BaseMiniGame {
       this.time.now < this.echoUntil
         ? Phaser.Math.Clamp(this.volumeLevel + (Math.random() - 0.5) * 0.35, 0, 1)
         : this.volumeLevel;
-    this.volumeFill.width = displayLevel * 496;
+
+    if (this.volumeFill) {
+      this.volumeFill.width = displayLevel * 296;
+    }
+
+    if (this.waveGraphics) {
+      this.waveGraphics.clear();
+      if (!isAi2025) {
+        // Draw purple double sine waves above mic orb (PDF p.6)
+        this.waveGraphics.lineStyle(3, 0xb88cff, 0.85);
+        this.waveGraphics.beginPath();
+        for (let x = 280; x <= 680; x += 12) {
+          const amp = 14 + displayLevel * 18;
+          const y = 342 + Math.sin(x * 0.04 + this.wavePhase) * amp;
+          if (x === 280) this.waveGraphics.moveTo(x, y);
+          else this.waveGraphics.lineTo(x, y);
+        }
+        this.waveGraphics.strokePath();
+      } else {
+        // Draw vertical equalizer bars below keyword pill (PDF p.20)
+        const bars = 7;
+        for (let b = 0; b < bars; b += 1) {
+          const h = 10 + Math.abs(Math.sin(this.wavePhase + b * 0.7)) * (14 + displayLevel * 22);
+          this.waveGraphics.fillStyle(0xc7b8ff, 0.9);
+          this.waveGraphics.fillRoundedRect(450 + b * 10, 462 - h / 2, 5, h, 2.5);
+        }
+      }
+    }
 
     if (this.volumeLevel >= 0.65) {
       this.holdAboveMs += delta;
@@ -328,17 +406,20 @@ export class CriePourCasserScene extends BaseMiniGame {
       this.holdAboveMs = Math.max(0, this.holdAboveMs - delta * 0.5);
     }
 
-    // Update target individual timers
     for (const entry of this.targetTimers) {
       if (entry.target.broken || !entry.target.active) continue;
       entry.remainingMs -= delta;
       const ratio = Math.max(0, entry.remainingMs / entry.maxMs);
       entry.ring.clear();
-      entry.ring.lineStyle(3, ratio < 0.25 ? 0xef4444 : 0x38bdf8, 0.85);
-      entry.ring.beginPath();
-      entry.ring.arc(entry.target.x, entry.target.y, 50, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-      entry.ring.strokePath();
-
+      if (isAi2025) {
+        // Circular timer ring on right side of Aurora pill (PDF p.20)
+        const rx = entry.target.x + 68;
+        const ry = entry.target.y;
+        entry.ring.lineStyle(3, ratio < 0.25 ? 0xfda4af : 0x7ef0d4, 0.9);
+        entry.ring.beginPath();
+        entry.ring.arc(rx, ry, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        entry.ring.strokePath();
+      }
       if (entry.remainingMs <= 0) {
         entry.remainingMs = entry.maxMs;
         this.loseLife();
@@ -350,10 +431,18 @@ export class CriePourCasserScene extends BaseMiniGame {
       this.effectElapsed = 0;
       if (this.levelData.annee === 2011) {
         this.echoUntil = this.time.now + 4000;
-        EventBus.emit("malus:activated", { id: "echo", label: "🔊 Écho (jauge brouillée 4s)", durationMs: 4000 });
+        EventBus.emit("malus:activated", {
+          id: "echo",
+          label: "Écho (jauge brouillée 4s)",
+          durationMs: 4000,
+        });
       } else {
         this.iaBonusUntil = this.time.now + 5000;
-        EventBus.emit("bonus:activated", { id: "ia", label: "🤖 IA (+1 dégât onde 5s)", durationMs: 5000 });
+        EventBus.emit("bonus:activated", {
+          id: "ia",
+          label: "IA : +1 dégât onde",
+          durationMs: 5000,
+        });
       }
     }
   }

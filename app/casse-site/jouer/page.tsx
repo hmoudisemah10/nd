@@ -19,7 +19,8 @@ import { getTheme } from "@/game/core/themes";
 import { sound } from "@/game/core/sound";
 import { GameCanvas } from "@/components/game/GameCanvas";
 import { NationalSiteContent } from "@/components/site/NationalSiteContent";
-import { Hud } from "@/components/game/Hud";
+import { Hud, BentoTelemetryStrip } from "@/components/game/Hud";
+import { LucideIcon } from "@/components/game/LucideIcon";
 import { LevelIntro } from "@/components/game/LevelIntro";
 import { InnovationPopup } from "@/components/game/InnovationPopup";
 import {
@@ -338,32 +339,130 @@ function PlayController({
   }, [startNewGame]);
 
   const isLight = theme.tone === "light";
+  const isSidebarLayout =
+    theme.layoutShell === "metro-left-2012" || theme.layoutShell === "chat-left-2022";
+  const isBento2024 = theme.layoutShell === "bento-2024";
+
+  const stageArea =
+    yearData.jeu === "casse-briques-boss" ? (
+      <div
+        data-boss-stage="true"
+        className="relative aspect-video w-full overflow-hidden border border-[#00F0FF]/40 bg-[#05030D] shadow-[0_0_40px_rgba(0,240,255,0.2)]"
+      >
+        <div className="pointer-events-none absolute inset-0 z-20 crt-scanlines-3px opacity-45" />
+        <div className="absolute inset-0 z-0">
+          <NationalSiteContent
+            bossMode
+            reconstructed={lastOutcome?.status === "victory"}
+          />
+        </div>
+        <div className="relative z-10 h-full w-full">
+          {!introOpen && !lastOutcome ? (
+            <GameCanvas
+              yearData={yearData}
+              runKey={runKey}
+              infiniteLives={infiniteLives}
+              demoMode={demoMode}
+            />
+          ) : null}
+        </div>
+      </div>
+    ) : !introOpen && !lastOutcome ? (
+      <div className="relative">
+        <GameCanvas
+          yearData={yearData}
+          runKey={runKey}
+          infiniteLives={infiniteLives}
+          demoMode={demoMode}
+        />
+        {yearData.annee === 2006 && (
+          <div className="pointer-events-none absolute inset-0 z-20 crt-scanlines-3px opacity-65" />
+        )}
+      </div>
+    ) : (
+      <div
+        style={{ backgroundColor: theme.background }}
+        className={`flex aspect-video w-full items-center justify-center text-sm ${
+          isLight ? "text-slate-700" : "text-slate-300"
+        } ${theme.canvasFrameClass}`}
+      >
+        Préparation de l&apos;année {yearData.annee}...
+      </div>
+    );
+
+  const hudElement = (
+    <Hud
+      year={yearData.annee}
+      maxYear={maxYear}
+      lives={lives}
+      infiniteLives={infiniteLives}
+      score={score}
+      timeRemaining={timeRemaining}
+      activeBonuses={activeBonuses}
+      brokenCount={brokenInLevel.length}
+      totalTargets={yearData.innovations.length}
+      muted={muted}
+      demoMode={demoMode}
+      theme={theme}
+      onPause={handleTogglePause}
+      onToggleMute={handleToggleMute}
+      onBreakNextDemo={demoMode ? handleBreakNextDemo : undefined}
+    />
+  );
+
+  const leatherStitchBorder =
+    yearData.annee === 2010
+      ? "border-2 border-dashed border-[#FFD27A]/45 rounded-2xl p-3"
+      : "";
 
   return (
     <div
       className={`min-h-screen px-4 py-4 transition-all duration-500 md:px-6 ${theme.cssClass} ${
         isLight ? "text-slate-900" : "text-slate-100"
+      } ${yearData.annee === 2010 ? "leather-bg" : ""} ${
+        yearData.annee === 2011 ? "linen-bg" : ""
       }`}
       style={{ background: theme.pageBackground }}
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-4">
-        <Hud
-          year={yearData.annee}
-          maxYear={maxYear}
-          lives={lives}
-          infiniteLives={infiniteLives}
-          score={score}
-          timeRemaining={timeRemaining}
-          activeBonuses={activeBonuses}
-          brokenCount={brokenInLevel.length}
-          totalTargets={yearData.innovations.length}
-          muted={muted}
-          demoMode={demoMode}
-          theme={theme}
-          onPause={handleTogglePause}
-          onToggleMute={handleToggleMute}
-          onBreakNextDemo={demoMode ? handleBreakNextDemo : undefined}
-        />
+      <div className={`mx-auto flex max-w-6xl flex-col gap-3.5 ${leatherStitchBorder}`}>
+        {isSidebarLayout ? (
+          <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-white/10 shadow-2xl lg:grid-cols-[240px_1fr]">
+            {hudElement}
+            <main className="relative bg-black/20">{stageArea}</main>
+          </div>
+        ) : isBento2024 ? (
+          <>
+            {hudElement}
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
+              <main className="relative lg:col-span-3">{stageArea}</main>
+              <aside className="flex flex-col justify-between rounded-2xl border border-[#2E2E2E] bg-[#1E1E1E] p-5 text-white">
+                <div>
+                  <span className="inline-block rounded-full bg-[#FF7A1A] px-3 py-1 text-xs font-bold text-[#121212]">
+                    MISSION 2024
+                  </span>
+                  <h2 className="mt-3 text-xl font-bold leading-snug">
+                    Booster rattrapé par la tour
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                    Cassez toutes les cibles orbitales puis posez le booster verticalement entre les bras de la tour.
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-col items-center justify-center rounded-2xl bg-[#252525] p-5">
+                  <LucideIcon idOrKey="2024-starship" size={38} color="#FF7A1A" />
+                  <span className="mt-2 text-xs font-semibold text-slate-300">
+                    Cibles : {brokenInLevel.length} / {yearData.innovations.length}
+                  </span>
+                </div>
+              </aside>
+            </div>
+            <BentoTelemetryStrip year={2024} />
+          </>
+        ) : (
+          <>
+            {hudElement}
+            <main className="relative">{stageArea}</main>
+          </>
+        )}
 
         <p
           className={`rounded-xl border px-3 py-2 text-center text-xs md:hidden ${
@@ -374,48 +473,6 @@ function PlayController({
         >
           Astuce : l&apos;expérience est optimisée sur ordinateur (certains jeux utilisent le clavier).
         </p>
-
-        <main className="relative">
-          {yearData.jeu === "casse-briques-boss" ? (
-            <div
-              data-boss-stage="true"
-              className="relative aspect-video w-full overflow-hidden rounded-2xl border border-cyan-400/40 bg-slate-950 shadow-[0_0_40px_rgba(6,182,212,0.2)]"
-            >
-              <div className="absolute inset-0 z-0">
-                <NationalSiteContent
-                  bossMode
-                  reconstructed={lastOutcome?.status === "victory"}
-                />
-              </div>
-              <div className="relative z-10 h-full w-full">
-                {!introOpen && !lastOutcome ? (
-                  <GameCanvas
-                    yearData={yearData}
-                    runKey={runKey}
-                    infiniteLives={infiniteLives}
-                    demoMode={demoMode}
-                  />
-                ) : null}
-              </div>
-            </div>
-          ) : !introOpen && !lastOutcome ? (
-            <GameCanvas
-              yearData={yearData}
-              runKey={runKey}
-              infiniteLives={infiniteLives}
-              demoMode={demoMode}
-            />
-          ) : (
-            <div
-              style={{ backgroundColor: theme.background }}
-              className={`flex aspect-video w-full items-center justify-center text-sm ${
-                isLight ? "text-slate-600" : "text-slate-300"
-              } ${theme.canvasFrameClass}`}
-            >
-              Préparation de l&apos;année {yearData.annee}...
-            </div>
-          )}
-        </main>
       </div>
 
       {introOpen && !lastOutcome && (

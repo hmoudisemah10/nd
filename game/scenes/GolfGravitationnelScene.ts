@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface Asteroid {
@@ -13,15 +14,15 @@ interface Asteroid {
 }
 
 export class GolfGravitationnelScene extends BaseMiniGame {
-  private readonly launchX = 110;
-  private readonly launchY = 270;
+  private readonly launchX = 85;
+  private readonly launchY = 470;
   private readonly holeX = 480;
   private readonly holeY = 270;
-  private readonly holeRadius = 40;
+  private readonly holeRadius = 42;
   private asteroids: Asteroid[] = [];
   private isDragging = false;
-  private dragStart = { x: 110, y: 270 };
-  private dragPos = { x: 110, y: 270 };
+  private dragStart = { x: 85, y: 470 };
+  private dragPos = { x: 85, y: 470 };
   private previewGraphics!: Phaser.GameObjects.Graphics;
   private doubleShotActive = false;
   private bonusElapsed = 0;
@@ -39,39 +40,28 @@ export class GolfGravitationnelScene extends BaseMiniGame {
     this.bonusElapsed = 0;
     this.bonusOrb = undefined;
 
-    const { annee, innovations, theme, difficulty } = this.levelData;
+    const { innovations, theme, difficulty } = this.levelData;
 
-    for (let i = 0; i < 40; i += 1) {
-      this.add.circle(
-        Phaser.Math.Between(10, 950),
-        Phaser.Math.Between(10, 530),
-        Phaser.Math.Between(1, 2),
-        0xffffff,
-        0.5
-      );
-    }
+    // Glowing orange halo + tilted accretion ring + pure black center (PDF p.14)
+    this.add.circle(this.holeX, this.holeY, 96, 0xff9f0a, 0.14);
+    this.add.circle(this.holeX, this.holeY, 72, 0xff9f0a, 0.28);
+    this.add.circle(this.holeX, this.holeY, 54, 0xff9f0a, 0.65);
+    this.add.circle(this.holeX, this.holeY, this.holeRadius, 0x000000, 1);
 
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "Cliquez-glissez pour courber l'astéroïde autour du trou noir !"
-    );
+    const ring = this.add.ellipse(this.holeX, this.holeY, 260, 44);
+    ring.setStrokeStyle(3.5, 0xff9f0a, 0.88).setAngle(-11);
 
-    // Accretion disk & black hole
-    const disk = this.add.circle(this.holeX, this.holeY, 64, 0xf97316, 0.25).setStrokeStyle(3, 0xfb923c, 0.8);
-    this.tweens.add({ targets: disk, scale: 1.08, duration: 1100, yoyo: true, repeat: -1 });
-    this.add.circle(this.holeX, this.holeY, this.holeRadius, 0x020617, 1).setStrokeStyle(2, 0xf97316, 0.9);
-
-    // Launch pad
-    this.add.circle(this.launchX, this.launchY, 22, 0x38bdf8, 0.25).setStrokeStyle(2, 0x38bdf8, 0.9);
+    // Gray launch asteroid orb at bottom-left
+    this.add.circle(this.launchX, this.launchY, 15, 0x9ca3af, 1);
     this.previewGraphics = this.add.graphics().setDepth(12);
 
-    // Targets arranged behind/around the black hole
+    // Rounded dark cards around black hole (PDF p.14)
     const positions = [
-      { x: 640, y: 120 },
-      { x: 780, y: 195 },
-      { x: 820, y: 310 },
-      { x: 680, y: 425 },
-      { x: 480, y: 445 },
+      { x: 225, y: 125 },
+      { x: 705, y: 155 },
+      { x: 830, y: 295 },
+      { x: 235, y: 375 },
+      { x: 675, y: 410 },
     ];
     innovations.forEach((inn, idx) => {
       const pos = positions[idx % positions.length];
@@ -82,10 +72,11 @@ export class GolfGravitationnelScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: 156,
+        height: 82,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => this.handleTargetBroken(t),
       });
-      target.setScale(0.84);
       this.registerTarget(target);
     });
 
@@ -126,7 +117,7 @@ export class GolfGravitationnelScene extends BaseMiniGame {
     const { vx: ivx, vy: ivy } = this.computeLaunchVelocity();
     if (ivx === 0 && ivy === 0) return;
 
-    this.previewGraphics.lineStyle(2.5, 0x38bdf8, 0.85);
+    this.previewGraphics.lineStyle(2, 0xff9f0a, 0.85);
     this.previewGraphics.lineBetween(this.dragStart.x, this.dragStart.y, this.dragPos.x, this.dragPos.y);
 
     let x = this.launchX;
@@ -148,8 +139,8 @@ export class GolfGravitationnelScene extends BaseMiniGame {
       y += vy * dt;
 
       if (f % 2 === 0) {
-        this.previewGraphics.fillStyle(0xfacc15, Math.max(0.15, 1 - f / 48));
-        this.previewGraphics.fillCircle(x, y, 3);
+        this.previewGraphics.fillStyle(0xffffff, Math.max(0.2, 0.95 - f / 48));
+        this.previewGraphics.fillCircle(x, y, 2.5);
       }
     }
   }
@@ -163,7 +154,7 @@ export class GolfGravitationnelScene extends BaseMiniGame {
       const sin = Math.sin(offsetAngle);
       const rvx = vx * cos - vy * sin;
       const rvy = vx * sin + vy * cos;
-      const sprite = this.add.circle(this.launchX, this.launchY, 10, 0x93c5fd).setStrokeStyle(2, 0xffffff, 1);
+      const sprite = this.add.circle(this.launchX, this.launchY, 10, 0xd1d5db);
       this.asteroids.push({ sprite, vx: rvx, vy: rvy });
     };
 
@@ -177,17 +168,26 @@ export class GolfGravitationnelScene extends BaseMiniGame {
 
   private spawn5gBonus(): void {
     if (this.bonusOrb || this.isPopupOpen || this.isExternalPaused) return;
-    const orb = this.add.container(Phaser.Math.Between(220, 740), 75);
-    const bg = this.add.circle(0, 0, 20, 0x0ea5e9, 0.95).setStrokeStyle(2, 0xffffff, 1);
-    const ico = this.add.text(0, 0, "🚀", { fontSize: "20px" }).setOrigin(0.5);
-    orb.add([bg, ico]);
+    const orb = this.add.container(Phaser.Math.Between(220, 740), 65).setDepth(14);
+    const bg = this.add.circle(0, 0, 20, 0xff9f0a, 0.95).setStrokeStyle(2, 0xffffff, 1);
+    orb.add(bg);
     orb.setSize(40, 40).setInteractive({ useHandCursor: true });
+
+    renderLucideToPhaserTexture(
+      this,
+      "ui:signal",
+      { color: "#000000", strokeWidth: 2.2, size: 20 },
+      (key) => {
+        if (!orb.active || !this.textures.exists(key)) return;
+        orb.add(this.add.image(0, 0, key));
+      }
+    );
 
     orb.on(Phaser.Input.Events.POINTER_DOWN, () => {
       this.doubleShotActive = true;
       EventBus.emit("bonus:activated", {
         id: "5g",
-        label: "🚀 5G (tir double)",
+        label: "5G · tir double",
         durationMs: 6000,
       });
       sound.playSuccess();
@@ -240,7 +240,10 @@ export class GolfGravitationnelScene extends BaseMiniGame {
 
       for (const target of this.targets) {
         if (target.broken || !target.active) continue;
-        if (Phaser.Math.Distance.Between(ast.sprite.x, ast.sprite.y, target.x, target.y) <= 44) {
+        if (
+          Math.abs(ast.sprite.x - target.x) <= 84 &&
+          Math.abs(ast.sprite.y - target.y) <= 48
+        ) {
           target.takeHit(1);
           ast.vx *= -0.75;
           ast.vy *= -0.75;

@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface LaunchedTarget {
@@ -52,21 +53,17 @@ export class TrancheToutScene extends BaseMiniGame {
     const isFlat = annee >= 2013;
     this.gravity = 500 * difficulty.speedMultiplier;
 
-    if (isFlat) {
-      // Flat geometric backdrop (2013)
-      this.add.rectangle(160, 120, 220, 220, theme.primaryHex, 0.08).setAngle(15);
-      this.add.circle(810, 410, 130, theme.accentHex, 0.08);
-    } else {
-      // Glossy reflection arc (2007)
-      this.add.ellipse(480, 90, 880, 240, 0xffffff, 0.05);
+    if (!isFlat) {
+      // Bottom subtle Aqua hint matching PDF p.2
+      this.add
+        .text(44, 504, "Glisse la souris pour trancher — évite les bombes", {
+          fontFamily: theme.canvasFont,
+          fontSize: "13px",
+          color: "#334155",
+        })
+        .setDepth(5);
     }
 
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "Maintenez le clic et glissez pour trancher les cibles ! Évitez les bombes 💣"
-    );
-
-    // Create all targets (launched in waves; parked offscreen until launched)
     innovations.forEach((inn) => {
       const target = new InnovationTarget({
         scene: this,
@@ -75,9 +72,11 @@ export class TrancheToutScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: isFlat ? 98 : 104,
+        height: isFlat ? 94 : 104,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => {
-          this.spawnHalves(t.x, t.y, t.icone);
+          this.spawnHalves(t.x, t.y, t.innovationType === "negative" ? 0xff2d55 : 0x4cc72a, isFlat);
           this.activeFlights = this.activeFlights.filter((f) => f.target !== t);
           this.handleTargetBroken(t);
         },
@@ -123,8 +122,9 @@ export class TrancheToutScene extends BaseMiniGame {
       const target = ready[i];
       const x = Phaser.Math.Between(180, 780);
       target.setPosition(x, 560).setVisible(true);
-      const vx = ((480 - x) * 0.45) + Phaser.Math.Between(-90, 90);
-      const vy = -Phaser.Math.Between(560, 640) * Math.sqrt(this.levelData.difficulty.speedMultiplier);
+      const vx = (480 - x) * 0.45 + Phaser.Math.Between(-90, 90);
+      const vy =
+        -Phaser.Math.Between(560, 640) * Math.sqrt(this.levelData.difficulty.speedMultiplier);
       this.activeFlights.push({ target, vx, vy, slicedThisFlight: false });
     }
 
@@ -134,11 +134,34 @@ export class TrancheToutScene extends BaseMiniGame {
   }
 
   private spawnBomb(): void {
+    const isFlat = this.levelData.annee >= 2013;
     const x = Phaser.Math.Between(160, 800);
     const container = this.add.container(x, 560);
-    const bg = this.add.circle(0, 0, 26, 0x1e293b, 0.95).setStrokeStyle(2, 0xef4444, 1);
-    const txt = this.add.text(0, 0, "💣", { fontSize: "24px" }).setOrigin(0.5);
-    container.add([bg, txt]);
+    if (isFlat) {
+      const bg = this.add.circle(0, 0, 28, 0x18181b, 1);
+      const txt = this.add
+        .text(0, 0, "bombe", {
+          fontFamily: this.levelData.theme.canvasFont,
+          fontSize: "12px",
+          color: "#FFFFFF",
+        })
+        .setOrigin(0.5);
+      container.add([bg, txt]);
+    } else {
+      const shadow = this.add.circle(2, 4, 30, 0x0f172a, 0.25);
+      const bg = this.add.circle(0, 0, 30, 0x111827, 1).setStrokeStyle(1.5, 0x334155, 0.8);
+      const gloss = this.add.ellipse(-7, -11, 24, 12, 0xffffff, 0.22);
+      const txt = this.add
+        .text(0, 2, "BOMBE", {
+          fontFamily: this.levelData.theme.canvasFont,
+          fontSize: "11px",
+          color: "#FACC15",
+          fontStyle: "bold",
+        })
+        .setOrigin(0.5);
+      container.add([shadow, bg, gloss, txt]);
+    }
+
     const vx = (480 - x) * 0.35 + Phaser.Math.Between(-70, 70);
     const vy = -Phaser.Math.Between(520, 610);
     this.bombs.push({ container, vx, vy });
@@ -150,7 +173,7 @@ export class TrancheToutScene extends BaseMiniGame {
 
     for (const flight of [...this.activeFlights]) {
       if (flight.slicedThisFlight || flight.target.broken) continue;
-      const circle = new Phaser.Geom.Circle(flight.target.x, flight.target.y, 48);
+      const circle = new Phaser.Geom.Circle(flight.target.x, flight.target.y, 52);
       if (Phaser.Geom.Intersects.LineToCircle(line, circle)) {
         flight.slicedThisFlight = true;
         const broke = flight.target.takeHit(1);
@@ -162,7 +185,7 @@ export class TrancheToutScene extends BaseMiniGame {
 
     for (let i = this.bombs.length - 1; i >= 0; i -= 1) {
       const b = this.bombs[i];
-      const circle = new Phaser.Geom.Circle(b.container.x, b.container.y, 28);
+      const circle = new Phaser.Geom.Circle(b.container.x, b.container.y, 30);
       if (Phaser.Geom.Intersects.LineToCircle(line, circle)) {
         b.container.destroy();
         this.bombs.splice(i, 1);
@@ -171,14 +194,16 @@ export class TrancheToutScene extends BaseMiniGame {
     }
   }
 
-  private spawnHalves(x: number, y: number, icon: string): void {
+  private spawnHalves(x: number, y: number, color: number, isFlat: boolean): void {
     [-1, 1].forEach((dir) => {
-      const half = this.add.text(x + dir * 10, y, icon, { fontSize: "26px" }).setOrigin(0.5);
+      const half = isFlat
+        ? this.add.rectangle(x + dir * 10, y, 28, 62, color, 0.92).setAngle(dir * 12)
+        : this.add.circle(x + dir * 10, y, 26, color, 0.85);
       this.tweens.add({
         targets: half,
-        x: x + dir * 75,
-        y: y + 90,
-        angle: dir * 65,
+        x: x + dir * 68,
+        y: y + 82,
+        angle: dir * 48,
         alpha: 0,
         duration: 450,
         onComplete: () => half.destroy(),
@@ -191,22 +216,34 @@ export class TrancheToutScene extends BaseMiniGame {
     this.callBlockedUntil = this.time.now + 2000;
     EventBus.emit("malus:activated", {
       id: "appel-entrant",
-      label: "📞 Appel entrant (2s)",
+      label: "Appel entrant (2s)",
       durationMs: 2000,
     });
     sound.playFail();
 
     const container = this.add.container(480, 270).setDepth(30);
-    const bg = this.add.rectangle(0, 0, 340, 150, 0x0f172a, 0.94).setStrokeStyle(3, 0x22c55e, 1);
+    const bg = this.add
+      .rectangle(0, 0, 340, 130, 0xffffff, 0.96)
+      .setStrokeStyle(2, 0x2f7de0, 1);
     const txt = this.add
-      .text(0, 0, "📞 APPEL ENTRANT...\nLame bloquée 2 secondes !", {
-        fontSize: "16px",
-        color: "#f8fafc",
+      .text(0, 14, "APPEL ENTRANT...\nLame bloquée 2 secondes !", {
+        fontFamily: this.levelData.theme.canvasFont,
+        fontSize: "14px",
+        color: "#0F172A",
         align: "center",
         fontStyle: "bold",
       })
       .setOrigin(0.5);
     container.add([bg, txt]);
+    renderLucideToPhaserTexture(
+      this,
+      "2023-clonage-vocal",
+      { color: "#2F7DE0", strokeWidth: 2.2, size: 26 },
+      (key) => {
+        if (!container.active || !this.textures.exists(key)) return;
+        container.add(this.add.image(0, -34, key));
+      }
+    );
     this.callOverlay = container;
 
     this.time.delayedCall(2000, () => {
@@ -218,8 +255,8 @@ export class TrancheToutScene extends BaseMiniGame {
   update(_time: number, delta: number): void {
     if (this.isPopupOpen || this.isExternalPaused) return;
     const dt = delta / 1000;
+    const isFlat = this.levelData.annee >= 2013;
 
-    // Update blade trail
     this.trailGraphics.clear();
     for (let i = this.bladeTrail.length - 1; i >= 0; i -= 1) {
       this.bladeTrail[i].life -= delta;
@@ -228,16 +265,35 @@ export class TrancheToutScene extends BaseMiniGame {
       }
     }
     if (this.bladeTrail.length >= 2) {
-      this.trailGraphics.lineStyle(4, this.levelData.theme.accentHex, 0.9);
-      this.trailGraphics.beginPath();
-      this.trailGraphics.moveTo(this.bladeTrail[0].x, this.bladeTrail[0].y);
-      for (let i = 1; i < this.bladeTrail.length; i += 1) {
-        this.trailGraphics.lineTo(this.bladeTrail[i].x, this.bladeTrail[i].y);
+      if (isFlat) {
+        // Thin flat blue iOS 7 slice line
+        this.trailGraphics.lineStyle(3, 0x007aff, 0.95);
+        this.trailGraphics.beginPath();
+        this.trailGraphics.moveTo(this.bladeTrail[0].x, this.bladeTrail[0].y);
+        for (let i = 1; i < this.bladeTrail.length; i += 1) {
+          this.trailGraphics.lineTo(this.bladeTrail[i].x, this.bladeTrail[i].y);
+        }
+        this.trailGraphics.strokePath();
+      } else {
+        // Thick white Aqua slice line with blue inner stroke
+        this.trailGraphics.lineStyle(9, 0xffffff, 0.96);
+        this.trailGraphics.beginPath();
+        this.trailGraphics.moveTo(this.bladeTrail[0].x, this.bladeTrail[0].y);
+        for (let i = 1; i < this.bladeTrail.length; i += 1) {
+          this.trailGraphics.lineTo(this.bladeTrail[i].x, this.bladeTrail[i].y);
+        }
+        this.trailGraphics.strokePath();
+
+        this.trailGraphics.lineStyle(3, 0x2f7de0, 0.95);
+        this.trailGraphics.beginPath();
+        this.trailGraphics.moveTo(this.bladeTrail[0].x, this.bladeTrail[0].y);
+        for (let i = 1; i < this.bladeTrail.length; i += 1) {
+          this.trailGraphics.lineTo(this.bladeTrail[i].x, this.bladeTrail[i].y);
+        }
+        this.trailGraphics.strokePath();
       }
-      this.trailGraphics.strokePath();
     }
 
-    // Update flights
     for (let i = this.activeFlights.length - 1; i >= 0; i -= 1) {
       const f = this.activeFlights[i];
       if (f.target.broken || !f.target.active) {

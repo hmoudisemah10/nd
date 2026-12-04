@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface BotEnemy {
@@ -22,11 +23,14 @@ interface Bullet {
 }
 
 export class BattleRoyaleScene extends BaseMiniGame {
-  private player!: Phaser.GameObjects.Container;
+  private player!: Phaser.GameObjects.Arc;
   private hp = 100;
   private hpBar!: Phaser.GameObjects.Rectangle;
   private zoneRadius = 460;
   private zoneGraphics!: Phaser.GameObjects.Graphics;
+  private aimGraphics!: Phaser.GameObjects.Graphics;
+  private pointerX = 640;
+  private pointerY = 200;
   private bullets: Bullet[] = [];
   private bots: BotEnemy[] = [];
   private keyW?: Phaser.Input.Keyboard.Key;
@@ -56,27 +60,19 @@ export class BattleRoyaleScene extends BaseMiniGame {
     this.effectElapsed = 0;
     this.goldOrb = undefined;
 
-    const { annee, innovations, theme, difficulty } = this.levelData;
+    const { innovations, theme, difficulty } = this.levelData;
 
-    // Island sand & grass rings
-    this.add.ellipse(480, 270, 880, 480, 0xfde68a, 0.14);
-    this.add.ellipse(480, 270, 760, 410, 0x166534, 0.35);
-
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "ZQSD / WASD / Flèches pour bouger • Souris + Clic pour tirer • Restez dans la zone !"
-    );
-
-    // Health bar
-    this.add.rectangle(100, 56, 152, 12, 0x1e293b).setStrokeStyle(1, 0xffffff, 0.5);
-    this.hpBar = this.add.rectangle(25, 56, 150, 10, 0x22c55e).setOrigin(0, 0.5);
+    // Clean cartoon green HP bar top-left
+    this.add.rectangle(100, 32, 152, 12, 0x111827).setStrokeStyle(2, 0xffffff, 0.9).setDepth(15);
+    this.hpBar = this.add.rectangle(26, 32, 148, 8, 0x4ade80).setOrigin(0, 0.5).setDepth(16);
 
     this.zoneGraphics = this.add.graphics().setDepth(4);
+    this.aimGraphics = this.add.graphics().setDepth(8);
 
-    // Robot-Chefs carrying InnovationTargets
+    // Bold cartoon targets placed in the island arena (PDF p.12)
     innovations.forEach((inn, idx) => {
-      const ang = (Math.PI * 2 * idx) / innovations.length;
-      const x = 480 + Math.cos(ang) * 230;
+      const ang = (Math.PI * 2 * idx) / innovations.length - Math.PI / 4;
+      const x = 480 + Math.cos(ang) * 235;
       const y = 270 + Math.sin(ang) * 145;
       const target = new InnovationTarget({
         scene: this,
@@ -85,19 +81,29 @@ export class BattleRoyaleScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: 82,
+        height: 82,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => this.handleTargetBroken(t),
       });
-      target.setScale(0.8);
+      target.setDepth(7);
       this.registerTarget(target);
     });
 
-    // Secondary patrolling bots
+    // Secondary patrolling bots with Lucide icon
     for (let i = 0; i < 3; i += 1) {
-      const c = this.add.container(220 + i * 240, 140 + (i % 2) * 230);
-      const bg = this.add.circle(0, 0, 18, 0x475569).setStrokeStyle(2, 0xf87171, 1);
-      const ico = this.add.text(0, 0, "🤖", { fontSize: "18px" }).setOrigin(0.5);
-      c.add([bg, ico]);
+      const c = this.add.container(220 + i * 240, 140 + (i % 2) * 230).setDepth(6);
+      const bg = this.add.rectangle(0, 0, 34, 34, 0x1f2937).setStrokeStyle(3, 0xef4444, 1);
+      c.add(bg);
+      renderLucideToPhaserTexture(
+        this,
+        "ui:bot",
+        { color: "#FCA5A5", strokeWidth: 2, size: 18 },
+        (key) => {
+          if (!c.active || !this.textures.exists(key)) return;
+          c.add(this.add.image(0, 0, key));
+        }
+      );
       this.bots.push({
         sprite: c,
         vx: (i % 2 === 0 ? 1 : -1) * 70,
@@ -106,11 +112,11 @@ export class BattleRoyaleScene extends BaseMiniGame {
       });
     }
 
-    // Player
-    this.player = this.add.container(480, 270).setDepth(10);
-    const pBody = this.add.circle(0, 0, 16, 0x38bdf8).setStrokeStyle(2, 0xffffff, 1);
-    const pIcon = this.add.text(0, 0, "🧑", { fontSize: "18px" }).setOrigin(0.5);
-    this.player.add([pBody, pIcon]);
+    // Yellow player circle with bold black cartoon outline (PDF p.12)
+    this.player = this.add
+      .circle(480, 270, 18, 0xffd400)
+      .setStrokeStyle(3.5, 0x111827, 1)
+      .setDepth(10);
 
     this.cursors = this.input.keyboard?.createCursorKeys();
     this.keyW = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.W);
@@ -120,10 +126,15 @@ export class BattleRoyaleScene extends BaseMiniGame {
     this.keyZ = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.Z);
     this.keyQ = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.Q);
 
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
+      this.pointerX = p.x;
+      this.pointerY = p.y;
+    });
+
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer) => {
       if (this.isPopupOpen || this.isExternalPaused) return;
       const angle = Phaser.Math.Angle.Between(this.player.x, this.player.y, p.x, p.y);
-      const dot = this.add.circle(this.player.x, this.player.y, 6, 0xfacc15);
+      const dot = this.add.circle(this.player.x, this.player.y, 6, 0xffd400).setStrokeStyle(1.5, 0x111827);
       this.bullets.push({
         dot,
         vx: Math.cos(angle) * 500,
@@ -137,10 +148,10 @@ export class BattleRoyaleScene extends BaseMiniGame {
 
   private takePlayerDamage(amount: number): void {
     this.hp = Math.max(0, this.hp - amount);
-    this.hpBar.width = (this.hp / 100) * 150;
+    this.hpBar.width = (this.hp / 100) * 148;
     if (this.hp <= 0) {
       this.hp = 100;
-      this.hpBar.width = 150;
+      this.hpBar.width = 148;
       this.player.setPosition(480, 270);
       this.zoneRadius = Math.max(240, this.zoneRadius);
       this.loseLife();
@@ -149,15 +160,30 @@ export class BattleRoyaleScene extends BaseMiniGame {
 
   private spawnGoldOrb(): void {
     if (this.goldOrb || this.isPopupOpen || this.isExternalPaused) return;
-    const orb = this.add.container(Phaser.Math.Between(260, 700), Phaser.Math.Between(140, 400)).setDepth(12);
-    const bg = this.add.circle(0, 0, 20, 0xfacc15, 0.95).setStrokeStyle(2, 0xffffff, 1);
-    const ico = this.add.text(0, 0, "🪙", { fontSize: "20px" }).setOrigin(0.5);
-    orb.add([bg, ico]);
+    const orb = this.add
+      .container(Phaser.Math.Between(260, 700), Phaser.Math.Between(140, 400))
+      .setDepth(12);
+    const bg = this.add.circle(0, 0, 20, 0xffd400, 1).setStrokeStyle(3, 0x111827, 1);
+    orb.add(bg);
     orb.setSize(40, 40).setInteractive({ useHandCursor: true });
+
+    renderLucideToPhaserTexture(
+      this,
+      "ui:coins",
+      { color: "#111827", strokeWidth: 2.2, size: 20 },
+      (key) => {
+        if (!orb.active || !this.textures.exists(key)) return;
+        orb.add(this.add.image(0, 0, key));
+      }
+    );
 
     orb.on(Phaser.Input.Events.POINTER_DOWN, () => {
       this.doubleDamageUntil = this.time.now + 8000;
-      EventBus.emit("bonus:activated", { id: "munitions-or", label: "🪙 Munitions or (x2 8s)", durationMs: 8000 });
+      EventBus.emit("bonus:activated", {
+        id: "munitions-or",
+        label: "Munitions d'or (x2)",
+        durationMs: 8000,
+      });
       sound.playSuccess();
       orb.destroy();
       this.goldOrb = undefined;
@@ -187,19 +213,33 @@ export class BattleRoyaleScene extends BaseMiniGame {
       this.player.y = Phaser.Math.Clamp(this.player.y + (my / len) * 240 * dt, 70, 505);
     }
 
-    // Shrinking storm zone
+    // Purple storm circle + purple exterior halo (PDF p.12)
     const shrinkRate = this.time.now < this.fastZoneUntil ? 18 : 8;
     this.zoneRadius = Math.max(135, this.zoneRadius - shrinkRate * dt);
     this.zoneGraphics.clear();
-    this.zoneGraphics.lineStyle(4, 0xa855f7, 0.85);
+    this.zoneGraphics.lineStyle(180, 0xb04dff, 0.22);
+    this.zoneGraphics.strokeCircle(480, 270, this.zoneRadius + 90);
+    this.zoneGraphics.lineStyle(5, 0xb04dff, 0.95);
     this.zoneGraphics.strokeCircle(480, 270, this.zoneRadius);
+
+    // Yellow dashed aim line (PDF p.12)
+    this.aimGraphics.clear();
+    this.aimGraphics.lineStyle(3, 0xffd400, 0.85);
+    const distAim = Math.min(180, Phaser.Math.Distance.Between(this.player.x, this.player.y, this.pointerX, this.pointerY));
+    const angAim = Phaser.Math.Angle.Between(this.player.x, this.player.y, this.pointerX, this.pointerY);
+    for (let d = 24; d < distAim; d += 18) {
+      const x1 = this.player.x + Math.cos(angAim) * d;
+      const y1 = this.player.y + Math.sin(angAim) * d;
+      const x2 = this.player.x + Math.cos(angAim) * Math.min(distAim, d + 10);
+      const y2 = this.player.y + Math.sin(angAim) * Math.min(distAim, d + 10);
+      this.aimGraphics.lineBetween(x1, y1, x2, y2);
+    }
 
     const distFromCenter = Phaser.Math.Distance.Between(this.player.x, this.player.y, 480, 270);
     if (distFromCenter > this.zoneRadius) {
       this.takePlayerDamage(22 * dt);
     }
 
-    // Bots patrol & shoot slowly
     for (const b of this.bots) {
       b.sprite.x += b.vx * dt;
       b.sprite.y += b.vy * dt;
@@ -220,7 +260,6 @@ export class BattleRoyaleScene extends BaseMiniGame {
       }
     }
 
-    // Bullets
     for (let i = this.bullets.length - 1; i >= 0; i -= 1) {
       const bul = this.bullets[i];
       bul.lifeMs -= delta;
@@ -255,7 +294,11 @@ export class BattleRoyaleScene extends BaseMiniGame {
         this.spawnGoldOrb();
       } else {
         this.fastZoneUntil = this.time.now + 5000;
-        EventBus.emit("malus:activated", { id: "zone", label: "🟣 Zone rapide x2 (5s)", durationMs: 5000 });
+        EventBus.emit("malus:activated", {
+          id: "zone",
+          label: "Zone rapide x2 (5s)",
+          durationMs: 5000,
+        });
       }
     }
   }

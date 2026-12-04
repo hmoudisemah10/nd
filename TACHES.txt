@@ -149,30 +149,30 @@ PHASE 5 — FINITIONS
 PHASE 6 — REFONTE DESIGN
 ---------------------------------------------------------------------
 [x] 6.00  Installer lucide-react, créer game/core/icons.ts (correspondance 117 innovations -> icône Lucide) et rendu SVG Lucide -> textures Phaser + polices next/font/google
-[~] 6.01  2006 — Arcade CRT (casse-briques)
-[ ] 6.02  2007 — Aqua glossy (tranche-tout)
-[ ] 6.03  2008 — Web 2.0 (lance-pierre)
-[ ] 6.04  2009 — Voxels (démolition)
-[ ] 6.05  2010 — Skeuomorphisme (viseur photo)
-[ ] 6.06  2011 — Lin sombre & voix (crie pour casser)
-[ ] 6.07  2012 — Metro sur Mars (laser et miroirs)
-[ ] 6.08  2013 — Flat iOS 7 (tranche-tout)
-[ ] 6.09  2014 — Material Design (pic à glace)
-[ ] 6.10  2015 — Flat long shadow (fusée)
-[ ] 6.11  2016 — Carte GPS (lance-pierre)
-[ ] 6.12  2017 — Cartoon & dégradés (battle royale)
-[ ] 6.13  2018 — RGPD (invasion de cookies)
-[ ] 6.14  2019 — Dark mode (golf gravitationnel)
-[ ] 6.15  2020 — Néomorphisme (défense anti-virus)
-[ ] 6.16  2021 — Glassmorphism (viseur James Webb)
-[ ] 6.17  2022 — Chat IA (frappe au clavier)
-[ ] 6.18  2023 — Verre spatial (gestes magiques)
-[ ] 6.19  2024 — Bento industriel (fusée Starship)
-[ ] 6.20  2025 — Aurora IA (crie pour casser)
-[ ] 6.21  2026 — Liquid Glass (démolition)
-[ ] 6.22  2027 — Hologramme (boss final Casse-Site)
-[ ] 6.23  Vérifier visuellement les 22 années contre le PDF (captures navigateur + test gameplay casser/popup/question)
-[ ] 6.24  npm run lint et npm run build sans erreur
+[x] 6.01  2006 — Arcade CRT (casse-briques)
+[x] 6.02  2007 — Aqua glossy (tranche-tout)
+[x] 6.03  2008 — Web 2.0 (lance-pierre)
+[x] 6.04  2009 — Voxels (démolition)
+[x] 6.05  2010 — Skeuomorphisme (viseur photo)
+[x] 6.06  2011 — Lin sombre & voix (crie pour casser)
+[x] 6.07  2012 — Metro sur Mars (laser et miroirs)
+[x] 6.08  2013 — Flat iOS 7 (tranche-tout)
+[x] 6.09  2014 — Material Design (pic à glace)
+[x] 6.10  2015 — Flat long shadow (fusée)
+[x] 6.11  2016 — Carte GPS (lance-pierre)
+[x] 6.12  2017 — Cartoon & dégradés (battle royale)
+[x] 6.13  2018 — RGPD (invasion de cookies)
+[x] 6.14  2019 — Dark mode (golf gravitationnel)
+[x] 6.15  2020 — Néomorphisme (défense anti-virus)
+[x] 6.16  2021 — Glassmorphism (viseur James Webb)
+[x] 6.17  2022 — Chat IA (frappe au clavier)
+[x] 6.18  2023 — Verre spatial (gestes magiques)
+[x] 6.19  2024 — Bento industriel (fusée Starship)
+[x] 6.20  2025 — Aurora IA (crie pour casser)
+[x] 6.21  2026 — Liquid Glass (démolition)
+[x] 6.22  2027 — Hologramme (boss final Casse-Site)
+[x] 6.23  Vérifier visuellement les 22 années contre le PDF (captures navigateur + test gameplay casser/popup/question)
+[x] 6.24  npm run lint et npm run build sans erreur
 
 ---------------------------------------------------------------------
 AVANCEMENT (à mettre à jour après chaque tâche)
@@ -182,9 +182,9 @@ Phase 2 : 19 / 19
 Phase 3 : 13 / 13
 Phase 4 : 32 / 32
 Phase 5 : 17 / 17
-Phase 6 : 1 / 25
-TOTAL   : 108 / 132
+Phase 6 : 25 / 25
+TOTAL   : 132 / 132
 
-Dernière tâche terminée : 6.00
-Prochaine tâche         : 6.01
-Notes / problèmes       : Refonte design des 22 années en cours (aucun déploiement).
+Dernière tâche terminée : 6.24
+Prochaine tâche         : (terminé !)
+Notes / problèmes       : Refonte design des 22 années terminée, vérifiée (lint + build + captures Chrome CDP). Aucun déploiement effectué.

@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface Snowflake {
@@ -13,14 +14,13 @@ interface Snowflake {
 
 export class PicAGlaceScene extends BaseMiniGame {
   private selectedTarget: InnovationTarget | null = null;
-  private selectionRing!: Phaser.GameObjects.Rectangle;
   private cursorBar!: Phaser.GameObjects.Rectangle;
   private cursorDir = 1;
   private cursorSpeed = 380;
-  private trackLeft = 220;
-  private trackWidth = 520;
-  private yellowHalf = 85;
-  private greenHalf = 34;
+  private trackLeft = 90;
+  private trackWidth = 780;
+  private yellowHalf = 95;
+  private greenHalf = 38;
   private consecutiveMisses = 0;
   private missDots: Phaser.GameObjects.Arc[] = [];
   private snowflakes: Snowflake[] = [];
@@ -42,41 +42,32 @@ export class PicAGlaceScene extends BaseMiniGame {
     this.selectedTarget = null;
     this.activeBonusItem = undefined;
 
-    const { annee, innovations, theme, difficulty } = this.levelData;
+    const { innovations, theme, difficulty } = this.levelData;
     const width = 960;
     const height = 540;
 
-    // Falling snow particles
-    for (let i = 0; i < 24; i += 1) {
+    // Subtle white ice particles
+    for (let i = 0; i < 18; i += 1) {
       const dot = this.add.circle(
         Phaser.Math.Between(10, width - 10),
         Phaser.Math.Between(10, height - 10),
-        Phaser.Math.Between(2, 4),
+        Phaser.Math.Between(2, 3),
         0xffffff,
-        0.8
+        0.55
       );
-      this.snowflakes.push({ dot, speed: Phaser.Math.Between(25, 65) });
+      this.snowflakes.push({ dot, speed: Phaser.Math.Between(20, 48) });
     }
 
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "Cliquez un glaçon pour le viser, puis Espace ou Clic dans la zone VERTE / JAUNE !"
-    );
-
-    this.selectionRing = this.add
-      .rectangle(0, 0, 102, 92)
-      .setStrokeStyle(3, 0x22d3ee, 1)
-      .setFillStyle(0x22d3ee, 0.1)
-      .setVisible(false);
-
-    // Spawn ice blocks
+    // Elevated Material Design ice target cards in a clean row (PDF page 9)
     const count = innovations.length;
-    const spacing = Math.min(165, 780 / Math.max(1, count));
+    const spacing = Math.min(182, 880 / Math.max(1, count));
+    const cardW = Math.min(164, spacing - 16);
+    const cardH = 170;
     const startX = width / 2 - ((count - 1) * spacing) / 2;
 
     innovations.forEach((inn, idx) => {
       const x = startX + idx * spacing;
-      const y = idx % 2 === 0 ? 185 : 235;
+      const y = 148;
       const target = new InnovationTarget({
         scene: this,
         x,
@@ -84,23 +75,14 @@ export class PicAGlaceScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: cardW,
+        height: cardH,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => {
           this.handleTargetBroken(t);
           this.selectNextTarget();
         },
       }).skin("ice");
-
-      const lbl = this.add
-        .text(0, 52, inn.nom, {
-          fontFamily: theme.canvasFont,
-          fontSize: "10px",
-          color: "#e0f2fe",
-          backgroundColor: "rgba(7, 28, 46, 0.85)",
-          padding: { x: 6, y: 2 },
-        })
-        .setOrigin(0.5);
-      target.add(lbl);
 
       target.on(Phaser.Input.Events.POINTER_DOWN, () => {
         if (this.isPopupOpen || this.isExternalPaused) return;
@@ -118,47 +100,66 @@ export class PicAGlaceScene extends BaseMiniGame {
 
     // Difficulty scaling for timing gauge
     this.cursorSpeed = (360 + difficulty.t * 220) * difficulty.speedMultiplier;
-    this.yellowHalf = Math.max(48, Math.round(92 - difficulty.t * 28));
-    this.greenHalf = Math.max(20, Math.round(36 - difficulty.t * 12));
+    this.yellowHalf = Math.max(52, Math.round(105 - difficulty.t * 28));
+    this.greenHalf = Math.max(24, Math.round(42 - difficulty.t * 12));
 
-    // Miss indicator (3 consecutive misses = -1 life)
+    // Elevated white Material card for the timing bar (PDF p.9)
+    const cardY = 335;
+    const gCard = this.add.graphics();
+    gCard.fillStyle(0x1a237e, 0.14);
+    gCard.fillRoundedRect(46, cardY - 40, 870, 88, 10);
+    gCard.fillStyle(0xffffff, 1);
+    gCard.fillRoundedRect(44, cardY - 44, 870, 86, 10);
+
+    this.add.text(90, cardY - 30, "Clique dans la zone verte", {
+      fontFamily: theme.canvasFont,
+      fontSize: "13px",
+      color: "#475569",
+    });
     this.add
-      .text(width / 2 - 90, 392, "Ratés d'affilée :", {
+      .text(870, cardY - 30, "Parfait = 2 coups · Correct = 1 coup", {
+        fontFamily: theme.canvasFont,
+        fontSize: "13px",
+        color: "#475569",
+      })
+      .setOrigin(1, 0);
+
+    // Timing track
+    const center = this.trackLeft + this.trackWidth / 2;
+    const trackY = cardY + 14;
+    this.add.rectangle(center, trackY, this.trackWidth, 16, 0xe2e8f0, 1);
+    this.add.rectangle(center, trackY, this.yellowHalf * 2, 16, 0xfff176, 1);
+    this.add.rectangle(center, trackY, this.greenHalf * 2, 16, 0x4caf50, 1);
+
+    this.cursorBar = this.add
+      .rectangle(this.trackLeft + 10, trackY, 8, 30, 0x3f51b5, 1)
+      .setStrokeStyle(1, 0x1a237e, 1);
+
+    // Miss indicator
+    this.add
+      .text(90, 442, "Ratés :", {
         fontFamily: theme.canvasFont,
         fontSize: "12px",
-        color: "#cbd5e1",
+        color: "#334155",
+        fontStyle: "bold",
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
 
     for (let i = 0; i < 3; i += 1) {
       const dot = this.add
-        .circle(width / 2 + 12 + i * 24, 392, 7, 0x334155, 1)
-        .setStrokeStyle(1.5, 0x94a3b8, 0.8);
+        .circle(152 + i * 22, 442, 7, 0xcbd5e1, 1)
+        .setStrokeStyle(1.5, 0x64748b, 0.8);
       this.missDots.push(dot);
     }
 
-    // Timing gauge
-    const center = this.trackLeft + this.trackWidth / 2;
-    const trackY = 438;
-    this.add
-      .rectangle(center, trackY, this.trackWidth, 28, 0x7f1d1d, 0.9)
-      .setStrokeStyle(2, 0xe0f2fe, 0.8);
-    this.add.rectangle(center, trackY, this.yellowHalf * 2, 26, 0xfacc15, 0.85);
-    this.add.rectangle(center, trackY, this.greenHalf * 2, 26, 0x22c55e, 0.95);
-
-    this.cursorBar = this.add
-      .rectangle(this.trackLeft + 10, trackY, 10, 38, 0xffffff, 1)
-      .setStrokeStyle(1.5, 0x0f172a, 1);
-
-    // Strike button
+    // Material Strike button
     const strikeBtn = this.add
-      .rectangle(width / 2, 496, 280, 42, 0x0284c7, 0.95)
-      .setStrokeStyle(2, 0xbae6fd, 0.95)
+      .rectangle(width / 2, 468, 260, 44, 0x3f51b5, 1)
       .setInteractive({ useHandCursor: true });
-
     this.add
-      .text(width / 2, 496, "⛏️ FRAPPER [Espace / Clic]", {
-        fontSize: "15px",
+      .text(width / 2, 468, "FRAPPER [Espace / Clic]", {
+        fontFamily: theme.canvasFont,
+        fontSize: "14px",
         color: "#ffffff",
         fontStyle: "bold",
       })
@@ -170,18 +171,43 @@ export class PicAGlaceScene extends BaseMiniGame {
       }
     });
 
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, (_p: Phaser.Input.Pointer, currentlyOver: Phaser.GameObjects.GameObject[]) => {
-      if (this.isPopupOpen || this.isExternalPaused) return;
-      if (currentlyOver.length === 0) {
-        this.performStrike();
+    // Pink FAB button at bottom-right (PDF p.9)
+    const fabShadow = this.add.circle(892, 474, 30, 0x000000, 0.22);
+    const fab = this.add
+      .circle(890, 470, 30, 0xff4081, 1)
+      .setInteractive({ useHandCursor: true });
+    fabShadow.setDepth(5);
+    fab.setDepth(6);
+    renderLucideToPhaserTexture(
+      this,
+      "ui:bucket",
+      { color: "#FFFFFF", strokeWidth: 2.2, size: 26 },
+      (key) => {
+        if (!this.sys || !this.textures.exists(key)) return;
+        this.add.image(890, 470, key).setDepth(7);
+      }
+    );
+    fab.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      if (!this.isPopupOpen && !this.isExternalPaused) {
+        this.spawnIceBucketBonus();
       }
     });
 
+    this.input.on(
+      Phaser.Input.Events.POINTER_DOWN,
+      (_p: Phaser.Input.Pointer, currentlyOver: Phaser.GameObjects.GameObject[]) => {
+        if (this.isPopupOpen || this.isExternalPaused) return;
+        if (currentlyOver.length === 0) {
+          this.performStrike();
+        }
+      }
+    );
+
     this.feedbackText = this.add
-      .text(width / 2, 345, "", {
+      .text(width / 2, 272, "", {
         fontFamily: theme.canvasFont,
-        fontSize: "17px",
-        color: "#e0f2fe",
+        fontSize: "16px",
+        color: "#1A237E",
         fontStyle: "bold",
       })
       .setOrigin(0.5);
@@ -189,7 +215,6 @@ export class PicAGlaceScene extends BaseMiniGame {
     this.spaceKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     this.enterKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
 
-    // Spawn "Seau de glace" bonus periodically
     this.bonusTimer = this.time.addEvent({
       delay: 11000,
       loop: true,
@@ -199,18 +224,22 @@ export class PicAGlaceScene extends BaseMiniGame {
 
   private selectTarget(target: InnovationTarget): void {
     if (target.broken || !target.active) return;
+    if (this.selectedTarget && this.selectedTarget.active) {
+      this.selectedTarget.setTargetSelected(false);
+    }
     this.selectedTarget = target;
-    this.selectionRing.setPosition(target.x, target.y).setVisible(true);
+    target.setTargetSelected(true);
     sound.playClick();
   }
 
   private selectNextTarget(): void {
     const next = this.targets.find((t) => !t.broken && t.active) ?? null;
+    if (this.selectedTarget && this.selectedTarget.active) {
+      this.selectedTarget.setTargetSelected(false);
+    }
     this.selectedTarget = next;
     if (next) {
-      this.selectionRing.setPosition(next.x, next.y).setVisible(true);
-    } else {
-      this.selectionRing.setVisible(false);
+      next.setTargetSelected(true);
     }
   }
 
@@ -226,18 +255,18 @@ export class PicAGlaceScene extends BaseMiniGame {
     if (dist <= this.greenHalf) {
       this.consecutiveMisses = 0;
       this.updateMissDots();
-      this.showFeedback("PARFAIT ! x2 coups", "#4ade80");
+      this.showFeedback("PARFAIT ! x2 coups", "#1B5E20");
       this.selectedTarget.takeHit(2);
     } else if (dist <= this.yellowHalf) {
       this.consecutiveMisses = 0;
       this.updateMissDots();
-      this.showFeedback("BIEN ! +1 coup", "#fde047");
+      this.showFeedback("CORRECT ! +1 coup", "#B45309");
       this.selectedTarget.takeHit(1);
     } else {
       this.consecutiveMisses += 1;
       this.updateMissDots();
       sound.playFail();
-      this.showFeedback(`RATÉ (${this.consecutiveMisses}/3)`, "#fda4af");
+      this.showFeedback(`RATÉ (${this.consecutiveMisses}/3)`, "#C62828");
       if (this.consecutiveMisses >= 3) {
         this.consecutiveMisses = 0;
         this.updateMissDots();
@@ -248,7 +277,7 @@ export class PicAGlaceScene extends BaseMiniGame {
 
   private updateMissDots(): void {
     this.missDots.forEach((dot, idx) => {
-      dot.setFillStyle(idx < this.consecutiveMisses ? 0xef4444 : 0x334155, 1);
+      dot.setFillStyle(idx < this.consecutiveMisses ? 0xff4081 : 0xcbd5e1, 1);
     });
   }
 
@@ -266,23 +295,31 @@ export class PicAGlaceScene extends BaseMiniGame {
   private spawnIceBucketBonus(): void {
     if (this.activeBonusItem || this.isPopupOpen || this.isExternalPaused) return;
 
-    const bucket = this.add.container(40, 320);
-    const bg = this.add
-      .circle(0, 0, 24, 0x0284c7, 0.92)
-      .setStrokeStyle(2, 0xe0f2fe, 1);
-    const ico = this.add.text(0, 0, "🪣", { fontSize: "24px" }).setOrigin(0.5);
-    bucket.add([bg, ico]);
+    const bucket = this.add.container(40, 272).setDepth(15);
+    const shadow = this.add.circle(2, 4, 24, 0x000000, 0.2);
+    const bg = this.add.circle(0, 0, 24, 0xff4081, 1);
+    bucket.add([shadow, bg]);
     bucket.setSize(48, 48).setInteractive({ useHandCursor: true });
+
+    renderLucideToPhaserTexture(
+      this,
+      "ui:bucket",
+      { color: "#FFFFFF", strokeWidth: 2.2, size: 22 },
+      (key) => {
+        if (!bucket.active || !this.textures.exists(key)) return;
+        bucket.add(this.add.image(0, 0, key));
+      }
+    );
 
     bucket.on(Phaser.Input.Events.POINTER_DOWN, () => {
       if (this.isPopupOpen || this.isExternalPaused) return;
       EventBus.emit("bonus:activated", {
         id: "seau-glace",
-        label: "🪣 Seau de glace",
+        label: "Seau de glace",
         durationMs: 4000,
       });
       sound.playSuccess();
-      this.showFeedback("BONUS SEAU DE GLACE ! Cibles fragilisées", "#38bdf8");
+      this.showFeedback("BONUS SEAU DE GLACE !", "#3F51B5");
       for (const target of this.targets) {
         if (!target.broken && target.active && target.maxHits - target.hits > 1) {
           target.takeHit(1);
@@ -298,12 +335,8 @@ export class PicAGlaceScene extends BaseMiniGame {
       x: 920,
       duration: 6500,
       onComplete: () => {
-        if (bucket.active) {
-          bucket.destroy();
-        }
-        if (this.activeBonusItem === bucket) {
-          this.activeBonusItem = undefined;
-        }
+        if (bucket.active) bucket.destroy();
+        if (this.activeBonusItem === bucket) this.activeBonusItem = undefined;
       },
     });
   }
@@ -312,7 +345,6 @@ export class PicAGlaceScene extends BaseMiniGame {
     if (this.isPopupOpen || this.isExternalPaused) return;
     const dt = delta / 1000;
 
-    // Move timing cursor
     this.cursorBar.x += this.cursorDir * this.cursorSpeed * dt;
     const rightLimit = this.trackLeft + this.trackWidth - 6;
     const leftLimit = this.trackLeft + 6;
@@ -331,17 +363,12 @@ export class PicAGlaceScene extends BaseMiniGame {
       this.performStrike();
     }
 
-    // Snowflakes
     for (const flake of this.snowflakes) {
       flake.dot.y += flake.speed * dt;
       if (flake.dot.y > 545) {
         flake.dot.y = -5;
         flake.dot.x = Phaser.Math.Between(10, 950);
       }
-    }
-
-    if (this.selectedTarget && this.selectedTarget.active && !this.selectedTarget.broken) {
-      this.selectionRing.setPosition(this.selectedTarget.x, this.selectedTarget.y);
     }
   }
 }

@@ -17,6 +17,7 @@ export class InvasionCookiesScene extends BaseMiniGame {
   private enemyBullets: Phaser.GameObjects.Arc[] = [];
   private cookies: CookieEnemy[] = [];
   private activeMother: InnovationTarget | null = null;
+  private checklistItems: Array<{ id: string; text: Phaser.GameObjects.Text }> = [];
   private motherVx = 135;
   private nextWaveIdx = 0;
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -36,6 +37,7 @@ export class InvasionCookiesScene extends BaseMiniGame {
     this.bullets = [];
     this.enemyBullets = [];
     this.cookies = [];
+    this.checklistItems = [];
     this.activeMother = null;
     this.nextWaveIdx = 0;
     this.fireCooldown = 0;
@@ -44,21 +46,27 @@ export class InvasionCookiesScene extends BaseMiniGame {
     this.bannerElapsed = 0;
     this.rgpdBanner = undefined;
 
-    const { annee, theme, difficulty } = this.levelData;
+    const { theme, difficulty, innovations } = this.levelData;
 
-    // EU stars circle decoration
-    for (let i = 0; i < 12; i += 1) {
-      const a = (Math.PI * 2 * i) / 12;
-      this.add.text(480 + Math.cos(a) * 140, 260 + Math.sin(a) * 140, "⭐", { fontSize: "14px" }).setAlpha(0.25).setOrigin(0.5);
-    }
+    // Left checklist of broken / upcoming innovations (PDF p.13)
+    innovations.slice(0, 4).forEach((inn, idx) => {
+      const y = 310 + idx * 34;
+      const box = this.add.rectangle(135, y, 225, 28, 0x162b6e, 0.85).setDepth(5);
+      void box;
+      const txt = this.add
+        .text(35, y, `${inn.nom.slice(0, 18)} · à venir`, {
+          fontFamily: theme.canvasFont,
+          fontSize: "11px",
+          color: "#93C5FD",
+        })
+        .setOrigin(0, 0.5)
+        .setDepth(6);
+      this.checklistItems.push({ id: inn.id, text: txt });
+    });
 
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "← → ou Souris + Espace/Clic pour tirer • Refusez la bannière RGPD !"
-    );
-
-    this.ship = this.add.container(480, 495);
-    const body = this.add.triangle(0, 0, 0, -18, 18, 14, -18, 14, 0x3b82f6).setStrokeStyle(2, 0xfacc15, 1);
+    // Cyan triangular player ship (PDF p.13)
+    this.ship = this.add.container(480, 430).setDepth(10);
+    const body = this.add.triangle(0, 0, 0, -22, 22, 18, -22, 18, 0x56ccf2);
     this.ship.add(body);
 
     this.spawnCookieFormation(difficulty.speedMultiplier);
@@ -85,12 +93,15 @@ export class InvasionCookiesScene extends BaseMiniGame {
     this.cookies = [];
 
     for (let row = 0; row < 2; row += 1) {
-      for (let col = 0; col < 6; col += 1) {
-        const x = 180 + col * 115;
-        const y = 165 + row * 56;
-        const c = this.add.container(x, y);
-        const ico = this.add.text(0, 0, "🍪", { fontSize: "24px" }).setOrigin(0.5);
-        c.add(ico);
+      for (let col = 0; col < 7; col += 1) {
+        const x = 165 + col * 105;
+        const y = 155 + row * 62;
+        const c = this.add.container(x, y).setDepth(7);
+        // Shaded vector cookie #C98A4B (PDF p.13)
+        c.add(this.add.circle(0, 2, 22, 0x8f5d2c, 1));
+        c.add(this.add.circle(0, -1, 20, 0xc98a4b, 1));
+        c.add(this.add.circle(-7, -5, 2.5, 0x6d4119, 0.7));
+        c.add(this.add.circle(6, 3, 2.5, 0x6d4119, 0.7));
         this.cookies.push({ sprite: c, vx: 70 * speedMult });
       }
     }
@@ -103,28 +114,36 @@ export class InvasionCookiesScene extends BaseMiniGame {
 
     const target = new InnovationTarget({
       scene: this,
-      x: 120,
-      y: 88,
+      x: 480,
+      y: 64,
       innovation: inn,
       maxHits: this.levelData.difficulty.targetHits,
       theme: this.levelData.theme,
+      width: 220,
+      height: 62,
+      customLabel: `Vaisseau · ${inn.nom.slice(0, 14)}`,
       onHit: (t, rem) => this.handleTargetHit(t, rem),
       onBreak: (t) => {
         if (this.activeMother === t) this.activeMother = null;
+        const chk = this.checklistItems.find((item) => item.id === t.innovationId);
+        if (chk) {
+          chk.text.setText(`${inn.nom.slice(0, 18)} · cassée`).setColor("#86EFAC");
+        }
         this.handleTargetBroken(t);
         this.spawnNextMothership();
       },
     });
-    target.setScale(0.84);
+    target.setDepth(9);
     this.registerTarget(target);
     this.activeMother = target;
-    this.motherVx = (this.nextWaveIdx % 2 === 0 ? -1 : 1) * 145 * this.levelData.difficulty.speedMultiplier;
+    this.motherVx =
+      (this.nextWaveIdx % 2 === 0 ? -1 : 1) * 145 * this.levelData.difficulty.speedMultiplier;
   }
 
   private tryFire(): void {
     if (this.fireCooldown > 0) return;
     this.fireCooldown = 230;
-    const b = this.add.rectangle(this.ship.x, this.ship.y - 20, 5, 14, 0xfacc15);
+    const b = this.add.rectangle(this.ship.x, this.ship.y - 24, 5, 16, 0x56ccf2).setDepth(8);
     this.bullets.push(b);
     sound.playClick();
   }
@@ -133,36 +152,53 @@ export class InvasionCookiesScene extends BaseMiniGame {
     if (this.rgpdBanner || this.isPopupOpen || this.isExternalPaused) return;
     EventBus.emit("malus:activated", {
       id: "banniere-cookies",
-      label: "🍪 Bannière RGPD à refuser",
+      label: "Bannière RGPD à refuser",
       durationMs: 5000,
     });
     sound.playFail();
 
-    const modal = this.add.container(480, 270).setDepth(30);
-    const backdrop = this.add.rectangle(0, 0, 560, 220, 0x0f172a, 0.96).setStrokeStyle(3, 0x3b82f6, 1);
-    const title = this.add
-      .text(0, -68, "🇪🇺 GESTION DES COOKIES", { fontSize: "18px", color: "#facc15", fontStyle: "bold" })
-      .setOrigin(0.5);
+    // Full-width white bottom cookie banner (PDF p.13)
+    const modal = this.add.container(480, 492).setDepth(30);
+    const backdrop = this.add.rectangle(0, 0, 960, 96, 0xffffff, 1);
     const desc = this.add
-      .text(0, -25, "Acceptez-vous nos 4 287 partenaires publicitaires ?", { fontSize: "13px", color: "#e2e8f0" })
+      .text(
+        -445,
+        0,
+        "Malus · Ce jeu utilise des cookies. Nous et nos 847 partenaires aimerions suivre chacun de vos tirs.",
+        {
+          fontFamily: this.levelData.theme.canvasFont,
+          fontSize: "13px",
+          color: "#111827",
+          fontStyle: "bold",
+          wordWrap: { width: 520 },
+        }
+      )
+      .setOrigin(0, 0.5);
+
+    const refuseBtn = this.add
+      .rectangle(210, 0, 90, 34, 0xffffff, 1)
+      .setInteractive({ useHandCursor: true });
+    const refuseTxt = this.add
+      .text(210, 0, "Refuser", {
+        fontFamily: this.levelData.theme.canvasFont,
+        fontSize: "13px",
+        color: "#4B5563",
+      })
       .setOrigin(0.5);
 
     const acceptBtn = this.add
-      .rectangle(-75, 45, 220, 48, 0x22c55e, 1)
+      .rectangle(365, 0, 180, 52, 0x168a3c, 1)
       .setInteractive({ useHandCursor: true });
     const acceptTxt = this.add
-      .text(-75, 45, "TOUT ACCEPTER", { fontSize: "15px", color: "#052e16", fontStyle: "bold" })
+      .text(365, 0, "TOUT ACCEPTER", {
+        fontFamily: this.levelData.theme.canvasFont,
+        fontSize: "14px",
+        color: "#FFFFFF",
+        fontStyle: "bold",
+      })
       .setOrigin(0.5);
 
-    const refuseBtn = this.add
-      .rectangle(155, 58, 120, 28, 0x334155, 1)
-      .setStrokeStyle(1, 0x94a3b8, 0.8)
-      .setInteractive({ useHandCursor: true });
-    const refuseTxt = this.add
-      .text(155, 58, "Refuser", { fontSize: "11px", color: "#cbd5e1" })
-      .setOrigin(0.5);
-
-    modal.add([backdrop, title, desc, acceptBtn, acceptTxt, refuseBtn, refuseTxt]);
+    modal.add([backdrop, desc, refuseBtn, refuseTxt, acceptBtn, acceptTxt]);
     this.rgpdBanner = modal;
 
     acceptBtn.on(Phaser.Input.Events.POINTER_DOWN, () => {
@@ -200,25 +236,22 @@ export class InvasionCookiesScene extends BaseMiniGame {
 
     if (this.activeMother && this.activeMother.active && !this.activeMother.broken) {
       this.activeMother.x += this.motherVx * dt;
-      if (this.activeMother.x < 90 || this.activeMother.x > 870) {
+      if (this.activeMother.x < 130 || this.activeMother.x > 830) {
         this.motherVx *= -1;
-        this.activeMother.x = Phaser.Math.Clamp(this.activeMother.x, 90, 870);
+        this.activeMother.x = Phaser.Math.Clamp(this.activeMother.x, 130, 830);
       }
     }
 
-    // Move cookies laterally
     let hitEdge = false;
     for (const c of this.cookies) {
       c.sprite.x += Math.abs(c.vx) * this.enemyDir * dt;
-      if (c.sprite.x < 50 || c.sprite.x > 910) {
-        hitEdge = true;
-      }
+      if (c.sprite.x < 50 || c.sprite.x > 910) hitEdge = true;
     }
     if (hitEdge) {
       this.enemyDir *= -1;
       for (const c of this.cookies) {
         c.sprite.y += 18;
-        if (c.sprite.y >= 460) {
+        if (c.sprite.y >= 400) {
           this.spawnCookieFormation(this.levelData.difficulty.speedMultiplier);
           this.loseLife();
           break;
@@ -229,7 +262,6 @@ export class InvasionCookiesScene extends BaseMiniGame {
       this.spawnCookieFormation(this.levelData.difficulty.speedMultiplier);
     }
 
-    // Player bullets
     for (let i = this.bullets.length - 1; i >= 0; i -= 1) {
       const b = this.bullets[i];
       b.y -= 540 * dt;
@@ -242,7 +274,8 @@ export class InvasionCookiesScene extends BaseMiniGame {
       if (
         this.activeMother &&
         !this.activeMother.broken &&
-        Phaser.Math.Distance.Between(b.x, b.y, this.activeMother.x, this.activeMother.y) <= 44
+        Math.abs(b.x - this.activeMother.x) <= 112 &&
+        Math.abs(b.y - this.activeMother.y) <= 34
       ) {
         b.destroy();
         this.bullets.splice(i, 1);
@@ -253,7 +286,7 @@ export class InvasionCookiesScene extends BaseMiniGame {
       let hitCookie = false;
       for (let j = this.cookies.length - 1; j >= 0; j -= 1) {
         const c = this.cookies[j];
-        if (Phaser.Math.Distance.Between(b.x, b.y, c.sprite.x, c.sprite.y) <= 22) {
+        if (Phaser.Math.Distance.Between(b.x, b.y, c.sprite.x, c.sprite.y) <= 24) {
           hitCookie = true;
           c.sprite.destroy();
           this.cookies.splice(j, 1);
@@ -268,7 +301,6 @@ export class InvasionCookiesScene extends BaseMiniGame {
       }
     }
 
-    // Enemy fire
     this.enemyFireElapsed += delta;
     if (this.enemyFireElapsed >= 1450 && this.cookies.length > 0) {
       this.enemyFireElapsed = 0;
@@ -280,7 +312,7 @@ export class InvasionCookiesScene extends BaseMiniGame {
     for (let i = this.enemyBullets.length - 1; i >= 0; i -= 1) {
       const eb = this.enemyBullets[i];
       eb.y += 240 * dt;
-      if (Phaser.Math.Distance.Between(eb.x, eb.y, this.ship.x, this.ship.y) <= 20) {
+      if (Phaser.Math.Distance.Between(eb.x, eb.y, this.ship.x, this.ship.y) <= 22) {
         eb.destroy();
         this.enemyBullets.splice(i, 1);
         this.loseLife();

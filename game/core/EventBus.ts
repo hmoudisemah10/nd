@@ -14,6 +14,8 @@ export interface GameEvents {
   "popup:closed": { innovationId?: string };
   "game:mute": { muted: boolean };
   "demo:breakNext": Record<string, never>;
+  "fusee:telemetry": { fuelPct: number; verticalSpeed: number; angleDeg: number };
+  "defense:state": { budget: number; freeTowers: number; confinementActive: boolean };
 }
 
 type EventKey = keyof GameEvents;

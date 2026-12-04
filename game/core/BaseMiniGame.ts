@@ -43,12 +43,13 @@ export abstract class BaseMiniGame extends Phaser.Scene {
   }
 
   protected setupCommonLifecycle(): void {
-    const isBoss = this.levelData.annee === 2027 || this.levelData.theme.popupStyle === "holo-2027";
+    const isBoss =
+      this.levelData.annee === 2027 || this.levelData.theme.popupStyle === "holo-2027";
     if (!isBoss) {
       this.cameras.main.setBackgroundColor(this.levelData.theme.bgHex);
       this.renderEraBackdrop();
     } else {
-      this.cameras.main.setBackgroundColor(this.levelData.theme.bgHex);
+      this.cameras.main.setBackgroundColor("rgba(0,0,0,0)");
     }
 
     this.unsubscribers.push(
@@ -167,184 +168,295 @@ export abstract class BaseMiniGame extends Phaser.Scene {
     this.cameras.main.flash(180, 239, 68, 68, false);
   }
 
-  protected addSceneHeader(title: string, subtitle?: string): Phaser.GameObjects.Text {
+  protected addSceneHeader(_title: string, subtitle?: string): Phaser.GameObjects.Text | null {
     const { theme } = this.levelData;
-    const titleObj = this.add
-      .text(20, 12, title, {
-        fontFamily: theme.canvasFont,
-        fontSize: "13px",
-        color: theme.primary,
-        fontStyle: "bold",
-        backgroundColor: "rgba(2, 6, 23, 0.72)",
-        padding: { x: 10, y: 4 },
-      })
-      .setDepth(20);
+    if (!subtitle) return null;
 
-    if (subtitle) {
-      this.add
-        .text(480, 42, subtitle, {
-          fontFamily: theme.canvasFont,
-          fontSize: "12px",
-          color: "#cbd5e1",
-          backgroundColor: "rgba(2, 6, 23, 0.66)",
-          padding: { x: 10, y: 3 },
-        })
-        .setOrigin(0.5, 0)
-        .setDepth(20);
-    }
-    return titleObj;
+    const isLight = theme.tone === "light";
+    return this.add
+      .text(480, 14, subtitle, {
+        fontFamily: theme.canvasFont,
+        fontSize: "12px",
+        color: isLight ? "#1E293B" : "#E2E8F0",
+        backgroundColor: isLight ? "rgba(255, 255, 255, 0.85)" : "rgba(15, 23, 42, 0.65)",
+        padding: { x: 12, y: 4 },
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(20);
   }
 
   protected renderEraBackdrop(): void {
     const { width, height } = this.scale;
-    const { annee, theme } = this.levelData;
+    const { annee } = this.levelData;
     const g = this.add.graphics().setDepth(-10);
 
-    // Subtle atmospheric radial glow unique to the year palette
-    g.fillStyle(theme.primaryHex, 0.08);
-    g.fillCircle(width * 0.22, height * 0.24, 240);
-    g.fillStyle(theme.accentHex, 0.07);
-    g.fillCircle(width * 0.78, height * 0.74, 260);
-
-    if (annee === 2006 || annee === 2009) {
-      const step = annee === 2009 ? 36 : 32;
-      g.lineStyle(1, theme.primaryHex, 0.14);
-      for (let x = 0; x <= width; x += step) {
-        g.lineBetween(x, 0, x, height);
+    // 2006 — Arcade CRT black + scanlines overlay handled across full scene
+    if (annee === 2006) {
+      g.fillStyle(0x070a08, 1);
+      g.fillRect(0, 0, width, height);
+      const scan = this.add.graphics().setDepth(50);
+      scan.lineStyle(1, 0x000000, 0.45);
+      for (let y = 0; y <= height; y += 3) {
+        scan.lineBetween(0, y, width, y);
       }
-      for (let y = 0; y <= height; y += step) {
+      return;
+    }
+
+    // 2007 — Aqua Pinstripes + Sky-blue rounded play area (#BFE0FF -> #EAF5FF)
+    if (annee === 2007) {
+      g.fillStyle(0xf4f6f9, 1);
+      g.fillRect(0, 0, width, height);
+      g.lineStyle(2, 0xe9edf2, 1);
+      for (let y = 0; y <= height; y += 4) {
         g.lineBetween(0, y, width, y);
       }
-      if (annee === 2006) {
-        g.lineStyle(1, 0x000000, 0.26);
-        for (let y = 0; y <= height; y += 6) {
-          g.lineBetween(0, y, width, y);
-        }
-      }
-      g.lineStyle(2, theme.accentHex, 0.5);
-      g.strokeRect(10, 10, width - 20, height - 20);
+      g.fillGradientStyle(0xbfe0ff, 0xbfe0ff, 0xeaf5ff, 0xeaf5ff, 1);
+      g.fillRoundedRect(26, 20, width - 52, height - 48, 22);
+      g.lineStyle(2, 0x93c5fd, 0.85);
+      g.strokeRoundedRect(26, 20, width - 52, height - 48, 22);
       return;
     }
 
-    if (annee === 2007 || annee === 2008 || annee === 2010 || annee === 2011 || annee === 2012) {
-      g.fillStyle(0xffffff, 0.045);
-      g.fillEllipse(width / 2, 70, width * 0.92, 220);
-      if (annee === 2010) {
-        // Darkroom amber vignette + sprocket perforations
-        g.lineStyle(2, 0xf59e0b, 0.25);
-        g.strokeRoundedRect(14, 14, width - 28, height - 28, 12);
-        g.fillStyle(0xfbbf24, 0.18);
-        for (let x = 36; x < width - 36; x += 48) {
-          g.fillRoundedRect(x, 18, 22, 10, 3);
-          g.fillRoundedRect(x, height - 28, 22, 10, 3);
-        }
-      } else if (annee === 2011) {
-        g.lineStyle(2, 0xe879f9, 0.18);
-        for (let r = 80; r <= 320; r += 55) {
-          g.strokeCircle(width / 2, height / 2, r);
-        }
-      } else if (annee === 2012) {
-        g.fillStyle(0x9a3412, 0.24);
-        g.fillTriangle(0, height, 260, height - 110, 520, height);
-        g.fillTriangle(420, height, 720, height - 135, width, height);
+    // 2008 — Web 2.0 Diagonal pale-green stripes (#F7FBE9 / #EEF6D6)
+    if (annee === 2008) {
+      g.fillStyle(0xf7fbe9, 1);
+      g.fillRect(0, 0, width, height);
+      g.lineStyle(12, 0xeef6d6, 1);
+      for (let x = -height; x <= width + height; x += 34) {
+        g.lineBetween(x, 0, x + height, height);
       }
       return;
     }
 
+    // 2009 — Voxels sky, blocky sun, blocky cloud, grass & dirt
+    if (annee === 2009) {
+      g.fillStyle(0x87c8ee, 1);
+      g.fillRect(0, 0, width, height);
+      // Blocky white cloud
+      g.fillStyle(0xffffff, 0.92);
+      g.fillRect(105, 58, 72, 26);
+      g.fillRect(122, 42, 38, 18);
+      // Blocky sun
+      g.fillStyle(0xfde68a, 0.45);
+      g.fillRect(628, 34, 72, 72);
+      g.fillStyle(0xfef08a, 0.95);
+      g.fillRect(640, 46, 48, 48);
+      // Grass + dirt blocks
+      g.fillStyle(0x5fa83a, 1);
+      g.fillRect(0, height - 62, width, 16);
+      g.fillStyle(0x7a5230, 1);
+      g.fillRect(0, height - 46, width, 46);
+      g.fillStyle(0x634022, 0.7);
+      for (let x = 0; x < width; x += 48) {
+        g.fillRect(x, height - 46, 24, 46);
+      }
+      return;
+    }
+
+    // 2010 — Darkroom film viewfinder inside stitched leather
+    if (annee === 2010) {
+      g.fillStyle(0x140d08, 1);
+      g.fillRoundedRect(12, 12, width - 24, height - 24, 14);
+      g.lineStyle(2, 0xffd27a, 0.3);
+      g.strokeRoundedRect(12, 12, width - 24, height - 24, 14);
+      return;
+    }
+
+    // 2011 — Cross-hatch dark linen (#1E1B24)
+    if (annee === 2011) {
+      g.fillStyle(0x1e1b24, 1);
+      g.fillRect(0, 0, width, height);
+      g.lineStyle(1, 0xffffff, 0.03);
+      for (let x = 0; x < width; x += 6) g.lineBetween(x, 0, x, height);
+      for (let y = 0; y < height; y += 6) g.lineBetween(0, y, width, y);
+      return;
+    }
+
+    // 2012 — Mars surface (#C9643A -> #7A2F12) + fine white grid
+    if (annee === 2012) {
+      g.fillGradientStyle(0xc9643a, 0xc9643a, 0x7a2f12, 0x7a2f12, 1);
+      g.fillRect(0, 0, width, height);
+      g.lineStyle(1, 0xffffff, 0.16);
+      for (let x = 80; x <= 880; x += 100) {
+        g.lineBetween(x, 40, x, height - 40);
+      }
+      for (let y = 40; y <= height - 40; y += 92) {
+        g.lineBetween(80, y, 880, y);
+      }
+      return;
+    }
+
+    // 2013 — Ultra clean iOS 7 light (#F7F7F9)
     if (annee === 2013) {
-      g.fillStyle(0x2dd4bf, 0.1);
-      g.fillRect(0, 0, 230, 175);
-      g.fillStyle(0xfb7185, 0.1);
-      g.fillRect(width - 250, height - 180, 250, 180);
-      g.fillStyle(0xfacc15, 0.12);
-      g.fillTriangle(width - 200, 18, width - 24, 18, width - 24, 180);
+      g.fillStyle(0xf7f7f9, 1);
+      g.fillRect(0, 0, width, height);
       return;
     }
 
+    // 2014 — Material Design clean #E8EAF6 surface
     if (annee === 2014) {
-      g.lineStyle(1, 0x38bdf8, 0.15);
-      for (let x = 0; x <= width; x += 64) {
-        g.lineBetween(x, 0, x, height);
-      }
-      g.fillStyle(0x0c4a6e, 0.48);
-      g.fillTriangle(0, height, 170, height - 115, 340, height);
-      g.fillTriangle(260, height, 480, height - 85, 700, height);
-      g.fillTriangle(620, height, 810, height - 130, width, height);
-      g.lineStyle(2, 0x7dd3fc, 0.35);
-      g.lineBetween(0, height - 1, width, height - 1);
+      g.fillStyle(0xe8eaf6, 1);
+      g.fillRect(0, 0, width, height);
       return;
     }
 
+    // 2015 — Deep navy #1B2A41 + square stars + wavy sea #1F4E79
+    if (annee === 2015) {
+      g.fillStyle(0x1b2a41, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0xffffff, 0.85);
+      const stars = [
+        [118, 42], [290, 96], [420, 128], [600, 178], [760, 58], [860, 140],
+      ];
+      for (const [sx, sy] of stars) g.fillRect(sx, sy, 4, 4);
+      g.fillStyle(0x1f4e79, 1);
+      g.fillRect(0, height - 74, width, 74);
+      g.fillStyle(0x286294, 0.75);
+      for (let x = 0; x < width; x += 120) {
+        g.fillEllipse(x + 60, height - 74, 140, 18);
+      }
+      return;
+    }
+
+    // 2016 — Vector GPS Day Map (#CFE8C4 parks, #9FD3F0 water, white roads, #FDD835 highway)
     if (annee === 2016) {
-      g.lineStyle(1.5, 0x34d399, 0.18);
-      for (let x = 0; x <= width; x += 64) {
-        g.lineBetween(x, 0, x, height);
-      }
-      for (let y = 0; y <= height; y += 64) {
-        g.lineBetween(0, y, width, y);
-      }
-      g.lineStyle(3, 0x38bdf8, 0.25);
-      g.strokeRoundedRect(460, 72, 465, 435, 16);
-      g.strokeCircle(480, 270, 175);
+      g.fillStyle(0xcfe8c4, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0x9fd3f0, 1);
+      g.fillEllipse(width - 60, 20, 320, 180);
+      g.fillStyle(0xdcd3c6, 0.85);
+      g.fillRoundedRect(320, 120, 125, 105, 8);
+      g.fillRoundedRect(305, 305, 225, 115, 8);
+      g.fillStyle(0xb6dca8, 0.9);
+      g.fillRoundedRect(36, 315, 165, 105, 8);
+      // White roads
+      g.fillStyle(0xffffff, 1);
+      g.fillRect(245, 0, 18, height);
+      g.fillRect(0, 255, width, 16);
+      // Yellow primary highway curve
+      g.lineStyle(11, 0xfdd835, 1);
+      g.lineBetween(0, 72, 540, 32);
       return;
     }
 
+    // 2017 — Cartoon island in #1E9BD7 ocean + sandy shore + green grass + purple storm halo
+    if (annee === 2017) {
+      g.fillStyle(0x1e9bd7, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0xf2d98d, 1);
+      g.fillEllipse(width / 2, height / 2 + 8, 760, 440);
+      g.fillStyle(0x6cc04a, 1);
+      g.fillEllipse(width / 2, height / 2 + 8, 690, 390);
+      // Bushes
+      g.fillStyle(0x4b8f30, 0.85);
+      g.fillCircle(210, 130, 28);
+      g.fillCircle(745, 155, 26);
+      g.fillCircle(675, 425, 32);
+      return;
+    }
+
+    // 2018 — EU dark blue #0B1A4A + subtle yellow star ring
+    if (annee === 2018) {
+      g.fillStyle(0x0b1a4a, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0xffcc00, 0.14);
+      for (let i = 0; i < 12; i += 1) {
+        const ang = (Math.PI * 2 * i) / 12;
+        g.fillCircle(width / 2 + Math.cos(ang) * 90, 185 + Math.sin(ang) * 90, 7);
+      }
+      return;
+    }
+
+    // 2019 — OLED pure black #000000 + tiny white stars
+    if (annee === 2019) {
+      g.fillStyle(0x000000, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0xffffff, 0.75);
+      const stars = [
+        [62, 54], [160, 210], [820, 96], [305, 455], [710, 430],
+      ];
+      for (const [sx, sy] of stars) g.fillCircle(sx, sy, 2);
+      return;
+    }
+
+    // 2020 — Soft Neomorphic #E4E9F0
     if (annee === 2020) {
-      g.lineStyle(1, 0x38bdf8, 0.14);
-      for (let x = 0; x <= width; x += 40) {
-        g.lineBetween(x, 0, x, height);
-      }
-      for (let y = 0; y <= height; y += 40) {
-        g.lineBetween(0, y, width, y);
-      }
-      g.lineStyle(2, 0x10b981, 0.35);
-      g.beginPath();
-      g.moveTo(0, height - 34);
-      g.lineTo(280, height - 34);
-      g.lineTo(310, height - 70);
-      g.lineTo(335, height - 14);
-      g.lineTo(360, height - 48);
-      g.lineTo(385, height - 34);
-      g.lineTo(width, height - 34);
-      g.strokePath();
+      g.fillStyle(0xe4e9f0, 1);
+      g.fillRect(0, 0, width, height);
       return;
     }
 
+    // 2021 — Glassmorphism Deep Space #070512 + warm orange & violet nebula halos
     if (annee === 2021) {
-      // JWST gold honeycomb hints
-      g.lineStyle(1.5, 0xfacc15, 0.16);
-      const cx = width / 2;
-      const cy = height / 2;
-      for (let a = 0; a < 6; a += 1) {
-        const ang = (Math.PI / 3) * a;
-        g.strokeCircle(cx + Math.cos(ang) * 90, cy + Math.sin(ang) * 90, 52);
-      }
-      g.strokeCircle(cx, cy, 52);
+      g.fillStyle(0x070512, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0xff6e3c, 0.14);
+      g.fillCircle(170, height - 110, 220);
+      g.fillStyle(0xff6e3c, 0.1);
+      g.fillCircle(170, height - 110, 140);
+      g.fillStyle(0x7850ff, 0.16);
+      g.fillCircle(width - 150, 130, 220);
+      g.fillStyle(0xffffff, 0.85);
+      g.fillCircle(148, 86, 3);
+      g.fillCircle(720, height - 110, 3);
+      g.fillCircle(420, height - 60, 2);
       return;
     }
 
-    if (annee === 2023 || annee === 2025 || annee === 2026) {
-      // Luminous dark-glass floating frame & orbital glow rings
-      g.fillStyle(0xffffff, 0.04);
-      g.fillRoundedRect(24, 52, width - 48, height - 72, 24);
-      g.lineStyle(1.5, theme.primaryHex, 0.38);
-      g.strokeRoundedRect(24, 52, width - 48, height - 72, 24);
-      g.lineStyle(1.5, theme.accentHex, 0.18);
-      g.strokeCircle(width / 2, height / 2, 165);
+    // 2022 — Chat IA Dark #202123
+    if (annee === 2022) {
+      g.fillStyle(0x202123, 1);
+      g.fillRect(0, 0, width, height);
       return;
     }
 
-    // Modern & dark eras (2015, 2017, 2018, 2019, 2022, 2024)
-    g.lineStyle(1, theme.primaryHex, 0.13);
-    for (let x = 0; x <= width; x += 80) {
-      g.lineBetween(x, 0, x, height);
+    // 2023 — Blurred beige living room (#B9A991 + soft window + sofa silhouette)
+    if (annee === 2023) {
+      g.fillStyle(0xb9a991, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0x8e7c64, 1);
+      g.fillRect(0, height * 0.65, width, height * 0.35);
+      // Soft window frame
+      g.fillStyle(0xe5e7eb, 0.72);
+      g.fillRoundedRect(540, 48, 290, 220, 12);
+      g.lineStyle(10, 0x9ca3af, 0.55);
+      g.strokeRoundedRect(540, 48, 290, 220, 12);
+      // Sofa silhouette
+      g.fillStyle(0x52493f, 0.78);
+      g.fillRoundedRect(88, 220, 360, 140, 28);
+      return;
     }
-    for (let y = 0; y <= height; y += 80) {
-      g.lineBetween(0, y, width, y);
+
+    // 2024 — Bento Dusk Gradient (#2A1846 -> #8A3B4A -> #F29A5A) + brown pad ground
+    if (annee === 2024) {
+      g.fillGradientStyle(0x2a1846, 0x2a1846, 0xf29a5a, 0xf29a5a, 1);
+      g.fillRect(0, 0, width, height - 62);
+      g.fillStyle(0x4a2e16, 1);
+      g.fillRect(0, height - 62, width, 62);
+      return;
     }
-    g.lineStyle(2, theme.accentHex, 0.16);
-    g.strokeCircle(width / 2, height / 2, 150);
-    g.strokeCircle(width / 2, height / 2, 230);
+
+    // 2025 — Aurora IA (#0D0B1F + turquoise + violet radial halos)
+    if (annee === 2025) {
+      g.fillStyle(0x0d0b1f, 1);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle(0x7ef0d4, 0.12);
+      g.fillCircle(230, 120, 250);
+      g.fillStyle(0x7b5cff, 0.16);
+      g.fillCircle(width - 200, 170, 270);
+      return;
+    }
+
+    // 2026 — Liquid Glass Mint Sky (#DFF3F0 -> #F4F6F5) + Concrete floor (#E6E8E6)
+    if (annee === 2026) {
+      g.fillGradientStyle(0xdff3f0, 0xdff3f0, 0xf4f6f5, 0xf4f6f5, 1);
+      g.fillRect(0, 0, width, height - 64);
+      g.fillStyle(0xe6e8e6, 1);
+      g.fillRect(0, height - 64, width, 64);
+      g.lineStyle(1, 0xd1d5db, 1);
+      g.lineBetween(0, height - 64, width, height - 64);
+      return;
+    }
   }
 
   private cleanup(): void {

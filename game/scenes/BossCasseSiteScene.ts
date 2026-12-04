@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface DomBrick {
@@ -29,8 +30,10 @@ export class BossCasseSiteScene extends BaseMiniGame {
   private ballVx = 0;
   private ballVy = 0;
   private readonly ballRadius = 9;
-  private paddleWidth = 152;
+  private paddleWidth = 156;
   private aiCore!: Phaser.GameObjects.Arc;
+  private coreBarFill!: Phaser.GameObjects.Rectangle;
+  private coreBarLabel!: Phaser.GameObjects.Text;
   private phaseLabel!: Phaser.GameObjects.Text;
   private domBricks: DomBrick[] = [];
   private hitCooldownMap = new Map<object, number>();
@@ -68,7 +71,7 @@ export class BossCasseSiteScene extends BaseMiniGame {
     this.ballAttached = true;
     this.ballVx = 0;
     this.ballVy = 0;
-    this.paddleWidth = 152;
+    this.paddleWidth = 156;
     this.phaseIndex = 0;
     this.phaseElapsed = 0;
     this.attackElapsed = 0;
@@ -83,40 +86,77 @@ export class BossCasseSiteScene extends BaseMiniGame {
     const width = 960;
 
     this.phaseLabel = this.add
-      .text(width / 2, 14, "⚡ BOSS 2027 : CŒUR DE L'IA • Brisez les 6 fragments & le site !", {
+      .text(width / 2, 14, "PHASE 1 : PLUIE DE GLITCH", {
         fontFamily: this.levelData.theme.canvasFont,
-        fontSize: "13px",
-        color: "#22d3ee",
-        backgroundColor: "rgba(8, 4, 22, 0.86)",
-        padding: { x: 12, y: 5 },
+        fontSize: "11px",
+        color: "#00F0FF",
+        backgroundColor: "rgba(5, 3, 13, 0.85)",
+        padding: { x: 12, y: 4 },
         fontStyle: "bold",
       })
       .setOrigin(0.5, 0)
       .setDepth(20);
 
+    // Outer cyan glowing orbit ring + glowing magenta AI Core orb (PDF p.22)
+    const coreX = width / 2;
+    const coreY = 205;
+    this.add
+      .circle(coreX, coreY, 138)
+      .setStrokeStyle(2.5, 0x00f0ff, 0.9);
+    this.add
+      .circle(coreX, coreY, 44, 0xff2bd6, 0.25);
     this.aiCore = this.add
-      .circle(width / 2, 210, 34, 0xec4899, 0.35)
-      .setStrokeStyle(3, 0x22d3ee, 0.95);
-    this.add.text(width / 2, 210, "🧠", { fontSize: "30px" }).setOrigin(0.5);
+      .circle(coreX, coreY, 32, 0xff2bd6, 0.9)
+      .setStrokeStyle(2, 0xffffff, 0.85);
+
+    renderLucideToPhaserTexture(
+      this,
+      "ui:brain",
+      { color: "#FFFFFF", strokeWidth: 2, size: 28 },
+      (key) => {
+        if (!this.sys || !this.textures.exists(key)) return;
+        this.add.image(coreX, coreY, key).setDepth(5);
+      }
+    );
+
     this.tweens.add({
       targets: this.aiCore,
-      scale: 1.12,
+      scale: 1.1,
       duration: 900,
       yoyo: true,
       repeat: -1,
     });
 
+    // Core progress bar below AI orbit (PDF p.22)
+    const barY = 368;
+    const totalFragments = this.levelData.innovations.length;
+    this.add
+      .rectangle(coreX, barY, 240, 10, 0x0b081a, 0.95)
+      .setStrokeStyle(1.5, 0x00f0ff, 0.8);
+    this.coreBarFill = this.add
+      .rectangle(coreX - 120, barY, 240, 8, 0x00f0ff, 0.95)
+      .setOrigin(0, 0.5);
+    this.coreBarLabel = this.add
+      .text(coreX, barY + 18, `CŒUR DE L'IA · ${totalFragments} / ${totalFragments} FRAGMENTS`, {
+        fontFamily: this.levelData.theme.canvasFont,
+        fontSize: "10px",
+        color: "#E2E8F0",
+        align: "center",
+      })
+      .setOrigin(0.5);
+
+    // Neon cyan paddle + glowing white ball
     this.paddle = this.add
-      .rectangle(width / 2, 502, this.paddleWidth, 16, 0x22d3ee)
-      .setStrokeStyle(2, 0xffffff, 0.95)
+      .rectangle(width / 2, 502, this.paddleWidth, 14, 0x00f0ff)
+      .setStrokeStyle(2, 0xffffff, 0.9)
       .setDepth(10);
 
     this.ball = this.add
-      .circle(width / 2, 482, this.ballRadius, 0xf472b6)
-      .setStrokeStyle(2, 0xffffff, 1)
+      .circle(width / 2, 482, this.ballRadius, 0xffffff)
+      .setStrokeStyle(2, 0x00f0ff, 0.95)
       .setDepth(10);
 
-    this.spawnCoreFragments();
+    this.spawnCoreFragments(coreX, coreY);
     this.bindBreakableDomElements();
 
     this.cursors = this.input.keyboard?.createCursorKeys();
@@ -143,13 +183,20 @@ export class BossCasseSiteScene extends BaseMiniGame {
     });
   }
 
-  private spawnCoreFragments(): void {
+  private updateCoreBar(): void {
+    const total = this.levelData.innovations.length;
+    const remaining = Math.max(0, total - this.brokenCount);
+    const ratio = remaining / Math.max(1, total);
+    this.coreBarFill.width = Math.max(0, 240 * ratio);
+    this.coreBarFill.setFillStyle(ratio <= 0.4 ? 0xff2bd6 : 0x00f0ff, 0.95);
+    this.coreBarLabel.setText(`CŒUR DE L'IA · ${remaining} / ${total} FRAGMENTS`);
+  }
+
+  private spawnCoreFragments(cx: number, cy: number): void {
     const { innovations, theme, difficulty } = this.levelData;
     const count = innovations.length;
-    const cx = 480;
-    const cy = 210;
-    const rx = 185;
-    const ry = 105;
+    const rx = 165;
+    const ry = 120;
 
     innovations.forEach((inn, idx) => {
       const angle = (Math.PI * 2 * idx) / count - Math.PI / 2;
@@ -163,10 +210,15 @@ export class BossCasseSiteScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: 80,
+        height: 68,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
-        onBreak: (t) => this.handleTargetBroken(t),
+        onBreak: (t) => {
+          this.handleTargetBroken(t);
+          this.updateCoreBar();
+        },
       });
-      target.setScale(0.84);
+      target.setScale(0.86);
       this.registerTarget(target);
     });
   }
@@ -237,20 +289,28 @@ export class BossCasseSiteScene extends BaseMiniGame {
   private spawnRandomDrop(): void {
     const kinds: BossDrop["kind"][] = ["4g", "wifi", "ia", "cloud", "bug-glitch"];
     const kind = kinds[Phaser.Math.Between(0, kinds.length - 1)];
-    const icons: Record<BossDrop["kind"], string> = {
-      "4g": "📶",
-      wifi: "📡",
-      ia: "🤖",
-      cloud: "☁️",
-      "bug-glitch": "👾",
+    const iconKeys: Record<BossDrop["kind"], string> = {
+      "4g": "ui:signal",
+      wifi: "ui:wifi",
+      ia: "ui:bot",
+      cloud: "ui:cloud",
+      "bug-glitch": "ui:zap",
     };
 
     const x = Phaser.Math.Between(90, 870);
     const container = this.add.container(x, 70);
-    const color = kind === "bug-glitch" ? 0xef4444 : 0x06b6d4;
-    const bg = this.add.circle(0, 0, 18, color, 0.92).setStrokeStyle(2, 0xffffff, 0.9);
-    const ico = this.add.text(0, 0, icons[kind], { fontSize: "18px" }).setOrigin(0.5);
-    container.add([bg, ico]);
+    const color = kind === "bug-glitch" ? 0xff2bd6 : 0x00f0ff;
+    const bg = this.add.circle(0, 0, 18, 0x05030d, 0.92).setStrokeStyle(2, color, 1);
+    container.add(bg);
+    renderLucideToPhaserTexture(
+      this,
+      iconKeys[kind],
+      { color: kind === "bug-glitch" ? "#FF2BD6" : "#00F0FF", strokeWidth: 2.2, size: 18 },
+      (key) => {
+        if (!container.active || !this.textures.exists(key)) return;
+        container.add(this.add.image(0, 0, key));
+      }
+    );
 
     this.drops.push({ container, kind, vy: 115 });
   }
@@ -259,34 +319,34 @@ export class BossCasseSiteScene extends BaseMiniGame {
     const now = this.time.now;
     if (kind === "4g") {
       this.doubleDamageUntil = now + 8000;
-      EventBus.emit("bonus:activated", { id: "4g", label: "📶 4G (x2 dégâts)", durationMs: 8000 });
+      EventBus.emit("bonus:activated", { id: "4g", label: "4G (x2 dégâts)", durationMs: 8000 });
       sound.playSuccess();
     } else if (kind === "wifi") {
       this.piercingUntil = now + 6000;
-      EventBus.emit("bonus:activated", { id: "wifi", label: "📡 Wi-Fi perçant", durationMs: 6000 });
+      EventBus.emit("bonus:activated", { id: "wifi", label: "Wi-Fi perçant", durationMs: 6000 });
       sound.playSuccess();
     } else if (kind === "ia") {
       this.homingUntil = now + 5000;
-      EventBus.emit("bonus:activated", { id: "ia", label: "🤖 IA visée auto", durationMs: 5000 });
+      EventBus.emit("bonus:activated", { id: "ia", label: "IA visée auto", durationMs: 5000 });
       sound.playSuccess();
     } else if (kind === "cloud") {
       this.widePaddleUntil = now + 8000;
-      EventBus.emit("bonus:activated", { id: "cloud", label: "☁️ Cloud (raquette XL)", durationMs: 8000 });
+      EventBus.emit("bonus:activated", { id: "cloud", label: "Cloud (raquette XL)", durationMs: 8000 });
       sound.playSuccess();
     } else {
       this.glitchInvertUntil = now + 4000;
-      EventBus.emit("malus:activated", { id: "bug-glitch", label: "👾 Bug Glitch (inversé)", durationMs: 4000 });
+      EventBus.emit("malus:activated", { id: "bug-glitch", label: "GLITCH : COMMANDES INVERSÉES", durationMs: 4000 });
       sound.playFail();
     }
   }
 
   private triggerBossAttack(): void {
     if (this.phaseIndex === 0) {
-      const orb = this.add.circle(Phaser.Math.Between(60, 900), 50, 8, 0xf43f5e, 0.95);
+      const orb = this.add.circle(Phaser.Math.Between(60, 900), 50, 8, 0xff2bd6, 0.95);
       this.glitchProjectiles.push(orb);
     } else if (this.phaseIndex === 1 && !this.laserBeam) {
       const targetX = Phaser.Math.Clamp(this.paddle.x + Phaser.Math.Between(-80, 80), 80, 880);
-      this.laserBeam = this.add.rectangle(targetX, 270, 14, 540, 0xfacc15, 0.35);
+      this.laserBeam = this.add.rectangle(targetX, 270, 14, 540, 0x00f0ff, 0.35);
       this.laserTimer = 1100;
     }
   }
@@ -296,10 +356,10 @@ export class BossCasseSiteScene extends BaseMiniGame {
     const dt = Math.min(0.05, delta / 1000);
     const now = this.time.now;
 
-    const desiredWidth = now < this.widePaddleUntil ? 210 : 152;
+    const desiredWidth = now < this.widePaddleUntil ? 210 : 156;
     if (this.paddleWidth !== desiredWidth) {
       this.paddleWidth = desiredWidth;
-      this.paddle.setSize(desiredWidth, 16);
+      this.paddle.setSize(desiredWidth, 14);
       this.paddle.displayWidth = desiredWidth;
     }
 
@@ -375,10 +435,9 @@ export class BossCasseSiteScene extends BaseMiniGame {
           sound.playClick();
         }
 
-        // Core fragment targets (0.84 scale -> 36 x 32 half size)
         for (const target of this.targets) {
           if (target.broken || !target.active) continue;
-          const axis = this.collideCircleRect(this.ball.x, this.ball.y, this.ballRadius, target.x, target.y, 36, 32);
+          const axis = this.collideCircleRect(this.ball.x, this.ball.y, this.ballRadius, target.x, target.y, 35, 30);
           if (axis && now >= (this.hitCooldownMap.get(target) ?? 0)) {
             this.hitCooldownMap.set(target, now + 90);
             if (axis === "x") this.ballVx *= -1;
@@ -389,7 +448,6 @@ export class BossCasseSiteScene extends BaseMiniGame {
           }
         }
 
-        // Real DOM site bricks
         for (const brick of this.domBricks) {
           if (brick.broken) continue;
           const axis = this.collideCircleRect(
@@ -438,9 +496,9 @@ export class BossCasseSiteScene extends BaseMiniGame {
       this.phaseElapsed = 0;
       this.phaseIndex = (this.phaseIndex + 1) % 3;
       const titles = [
-        "⚡ PHASE 1 : PLUIE DE GLITCH",
-        "🔦 PHASE 2 : LASER DE L'IA",
-        "💠 PHASE 3 : SURCHARGE RÉSEAU",
+        "PHASE 1 : PLUIE DE GLITCH",
+        "PHASE 2 : LASER DE L'IA",
+        "PHASE 3 : SURCHARGE RÉSEAU",
       ];
       this.phaseLabel.setText(titles[this.phaseIndex]);
     }
@@ -480,7 +538,7 @@ export class BossCasseSiteScene extends BaseMiniGame {
     if (this.laserBeam) {
       this.laserTimer -= delta;
       if (this.laserTimer <= 0 && this.laserTimer > -450) {
-        this.laserBeam.setFillStyle(0xef4444, 0.8);
+        this.laserBeam.setFillStyle(0xff2bd6, 0.8);
         if (
           now >= this.invulnerableUntil &&
           Math.abs(this.laserBeam.x - this.paddle.x) <= this.paddleWidth / 2

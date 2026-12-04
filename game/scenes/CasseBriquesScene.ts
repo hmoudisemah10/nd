@@ -12,8 +12,9 @@ interface MovingTarget {
 }
 
 export class CasseBriquesScene extends BaseMiniGame {
-  private paddle!: Phaser.GameObjects.Rectangle;
-  private ball!: Phaser.GameObjects.Arc;
+  private paddle!: Phaser.GameObjects.Container;
+  private paddleWidth = 156;
+  private ball!: Phaser.GameObjects.Rectangle;
   private ballAttached = true;
   private ballVx = 0;
   private ballVy = 0;
@@ -21,9 +22,11 @@ export class CasseBriquesScene extends BaseMiniGame {
   private hitCooldownMap = new Map<object, number>();
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private spaceKey?: Phaser.Input.Keyboard.Key;
-  private tutorialBanner?: Phaser.GameObjects.Container;
+  private insertCoinLabel?: Phaser.GameObjects.Text;
   private secondaryBricks: Phaser.GameObjects.Rectangle[] = [];
   private movingTargets: MovingTarget[] = [];
+  private targetHalfW = 72;
+  private targetHalfH = 52;
 
   constructor() {
     super({ key: "CasseBriquesScene" });
@@ -41,15 +44,16 @@ export class CasseBriquesScene extends BaseMiniGame {
     const { annee, theme, difficulty, innovations } = this.levelData;
     const width = 960;
 
-    this.addSceneHeader(`${annee} • ${theme.eraLabel} (${theme.ambiance})`);
+    // Cyan paddle with white top edge (PDF p.1)
+    this.paddle = this.add.container(width / 2, 496).setDepth(10);
+    const paddleBody = this.add.rectangle(0, 2, this.paddleWidth, 14, 0x00d8ff);
+    const paddleTop = this.add.rectangle(0, -6, this.paddleWidth, 4, 0xffffff);
+    this.paddle.add([paddleBody, paddleTop]);
 
-    this.paddle = this.add
-      .rectangle(width / 2, 496, 144, 16, theme.primaryHex)
-      .setStrokeStyle(2, 0xffffff, 0.9);
-
+    // Square white arcade ball (PDF p.1)
     this.ball = this.add
-      .circle(width / 2, 476, this.ballRadius, theme.accentHex)
-      .setStrokeStyle(2, 0xffffff, 0.95);
+      .rectangle(width / 2, 474, 16, 16, 0xffffff)
+      .setDepth(10);
 
     this.buildBrickLayout(
       innovations,
@@ -63,7 +67,7 @@ export class CasseBriquesScene extends BaseMiniGame {
 
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => {
       if (this.isPopupOpen || this.isExternalPaused) return;
-      this.paddle.x = Phaser.Math.Clamp(pointer.x, 76, width - 76);
+      this.paddle.x = Phaser.Math.Clamp(pointer.x, this.paddleWidth / 2 + 6, width - this.paddleWidth / 2 - 6);
     });
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
@@ -74,25 +78,13 @@ export class CasseBriquesScene extends BaseMiniGame {
     });
 
     if (annee === 2006) {
-      this.tutorialBanner = this.add.container(width / 2, 372);
-      const box = this.add
-        .rectangle(0, 0, 640, 64, 0x052e16, 0.92)
-        .setStrokeStyle(2, 0x22c55e, 0.9);
-      const txt = this.add
-        .text(
-          0,
-          0,
-          "Souris ou ← → pour bouger la raquette\nClic ou Espace pour lancer la balle",
-          {
-            fontFamily: theme.canvasFont,
-            fontSize: "11px",
-            color: "#bbf7d0",
-            align: "center",
-            lineSpacing: 6,
-          }
-        )
-        .setOrigin(0.5);
-      this.tutorialBanner.add([box, txt]);
+      this.insertCoinLabel = this.add
+        .text(28, 514, "INSERT COIN · ESPACE POUR LANCER", {
+          fontFamily: theme.canvasFont,
+          fontSize: "10px",
+          color: "#FFE600",
+        })
+        .setDepth(20);
     }
   }
 
@@ -103,36 +95,62 @@ export class CasseBriquesScene extends BaseMiniGame {
     moveSpeed: number
   ): void {
     const { theme } = this.levelData;
-    const cols = 7;
-    const cellW = 112;
-    const startX = 480 - ((cols - 1) * cellW) / 2;
+    const secondaryColors = [0x2b6cff, 0xffe600, 0xff7a00, 0x00d8ff];
 
-    const targetSlots: Array<{ row: number; col: number }> = [];
-    for (let i = 0; i < innovations.length; i += 1) {
-      const row = Math.floor(i / 4);
-      const posInRow = i % 4;
-      const col = row === 0 ? posInRow * 2 : posInRow * 2 + 1;
-      targetSlots.push({ row, col: Math.min(cols - 1, col) });
+    // Top 2 solid colored brick rows matching PDF page 1
+    const brickCols = 8;
+    const brickW = 104;
+    const brickGap = 112;
+    const brickStartX = 480 - ((brickCols - 1) * brickGap) / 2;
+    for (let row = 0; row < 2; row += 1) {
+      for (let col = 0; col < brickCols; col += 1) {
+        const x = brickStartX + col * brickGap;
+        const y = 44 + row * 34;
+        const color =
+          row === 1
+            ? 0x00d8ff
+            : col < 2 || col >= 6
+            ? 0x2b6cff
+            : col < 4
+            ? 0xffe600
+            : secondaryColors[2];
+        const brick = this.add.rectangle(x, y, brickW, 24, color, 1);
+        this.secondaryBricks.push(brick);
+      }
     }
 
-    const usedSlots = new Set(targetSlots.map((s) => `${s.row}:${s.col}`));
+    // 5 main targets in a crisp single arcade row (or 2 rows if >5)
+    const count = innovations.length;
+    const cols = Math.min(5, count);
+    const cellW = Math.min(170, 860 / Math.max(1, cols));
+    const cardW = Math.min(148, cellW - 18);
+    const cardH = 104;
+    this.targetHalfW = cardW / 2;
+    this.targetHalfH = cardH / 2;
 
-    targetSlots.forEach((slot, idx) => {
-      const x = startX + slot.col * cellW;
-      const y = 96 + slot.row * 102;
+    innovations.forEach((inn, idx) => {
+      const row = Math.floor(idx / 5);
+      const col = idx % 5;
+      const rowCount = row === Math.floor((count - 1) / 5) ? ((count - 1) % 5) + 1 : 5;
+      const startX = 480 - ((rowCount - 1) * cellW) / 2;
+      const x = startX + col * cellW;
+      const y = 178 + row * 124;
+
       const target = new InnovationTarget({
         scene: this,
         x,
         y,
-        innovation: innovations[idx],
+        innovation: inn,
         maxHits: targetHits,
         theme,
+        width: cardW,
+        height: cardH,
         onHit: (t, rem) => {
-          this.spawnPixelDebris(t.x, t.y, theme.primaryHex);
+          this.spawnPixelDebris(t.x, t.y, t.innovationType === "negative" ? 0xff3df2 : 0x39ff14);
           this.handleTargetHit(t, rem);
         },
         onBreak: (t) => {
-          this.spawnPixelDebris(t.x, t.y, theme.accentHex);
+          this.spawnPixelDebris(t.x, t.y, 0xffe600);
           this.handleTargetBroken(t);
         },
       });
@@ -146,19 +164,6 @@ export class CasseBriquesScene extends BaseMiniGame {
         });
       }
     });
-
-    for (let row = 0; row < 3; row += 1) {
-      for (let col = 0; col < cols; col += 1) {
-        if (usedSlots.has(`${row}:${col}`)) continue;
-        const x = startX + col * cellW;
-        const y = 96 + row * 102;
-        const color = theme.particles[(row + col) % theme.particles.length];
-        const brick = this.add
-          .rectangle(x, y, 76, 30, color, 0.78)
-          .setStrokeStyle(1.5, 0xffffff, 0.45);
-        this.secondaryBricks.push(brick);
-      }
-    }
   }
 
   private launchBall(): void {
@@ -169,13 +174,8 @@ export class CasseBriquesScene extends BaseMiniGame {
     this.ballVy = Math.sin(angle) * speed;
     sound.playClick();
 
-    if (this.tutorialBanner && this.tutorialBanner.active) {
-      this.tweens.add({
-        targets: this.tutorialBanner,
-        alpha: 0,
-        duration: 400,
-        onComplete: () => this.tutorialBanner?.destroy(),
-      });
+    if (this.insertCoinLabel && this.insertCoinLabel.active) {
+      this.insertCoinLabel.setAlpha(0.55);
     }
   }
 
@@ -229,9 +229,17 @@ export class CasseBriquesScene extends BaseMiniGame {
     const now = this.time.now;
 
     if (this.cursors?.left.isDown) {
-      this.paddle.x = Phaser.Math.Clamp(this.paddle.x - 560 * dt, 76, 960 - 76);
+      this.paddle.x = Phaser.Math.Clamp(
+        this.paddle.x - 560 * dt,
+        this.paddleWidth / 2 + 6,
+        960 - this.paddleWidth / 2 - 6
+      );
     } else if (this.cursors?.right.isDown) {
-      this.paddle.x = Phaser.Math.Clamp(this.paddle.x + 560 * dt, 76, 960 - 76);
+      this.paddle.x = Phaser.Math.Clamp(
+        this.paddle.x + 560 * dt,
+        this.paddleWidth / 2 + 6,
+        960 - this.paddleWidth / 2 - 6
+      );
     }
 
     for (const entry of this.movingTargets) {
@@ -245,7 +253,7 @@ export class CasseBriquesScene extends BaseMiniGame {
 
     if (this.ballAttached) {
       this.ball.x = this.paddle.x;
-      this.ball.y = this.paddle.y - 18;
+      this.ball.y = this.paddle.y - 20;
       if (this.spaceKey && Phaser.Input.Keyboard.JustDown(this.spaceKey)) {
         this.launchBall();
       }
@@ -258,7 +266,6 @@ export class CasseBriquesScene extends BaseMiniGame {
       this.ball.x += this.ballVx * subDt;
       this.ball.y += this.ballVy * subDt;
 
-      // Wall collisions
       if (this.ball.x - this.ballRadius <= 0) {
         this.ball.x = this.ballRadius;
         this.ballVx = Math.abs(this.ballVx);
@@ -271,45 +278,55 @@ export class CasseBriquesScene extends BaseMiniGame {
         this.ballVy = Math.abs(this.ballVy);
       }
 
-      // Paddle bounce
       if (
         this.ballVy > 0 &&
-        this.collideCircleRect(this.ball.x, this.ball.y, this.ballRadius, this.paddle.x, this.paddle.y, 72, 10)
+        this.collideCircleRect(
+          this.ball.x,
+          this.ball.y,
+          this.ballRadius,
+          this.paddle.x,
+          this.paddle.y,
+          this.paddleWidth / 2,
+          10
+        )
       ) {
-        const diff = Phaser.Math.Clamp((this.ball.x - this.paddle.x) / 72, -0.9, 0.9);
+        const diff = Phaser.Math.Clamp((this.ball.x - this.paddle.x) / (this.paddleWidth / 2), -0.9, 0.9);
         const speed = Math.max(350, Math.hypot(this.ballVx, this.ballVy));
         const angle = Phaser.Math.DegToRad(-90 + diff * 55);
         this.ballVx = Math.cos(angle) * speed;
         this.ballVy = Math.sin(angle) * speed;
-        this.ball.y = this.paddle.y - 18;
+        this.ball.y = this.paddle.y - 20;
         sound.playClick();
       }
 
-      // Target collisions
       for (const target of this.targets) {
         if (target.broken || !target.active) continue;
-        const axis = this.collideCircleRect(this.ball.x, this.ball.y, this.ballRadius, target.x, target.y, 43, 38);
+        const axis = this.collideCircleRect(
+          this.ball.x,
+          this.ball.y,
+          this.ballRadius,
+          target.x,
+          target.y,
+          this.targetHalfW,
+          this.targetHalfH
+        );
         if (axis && now >= (this.hitCooldownMap.get(target) ?? 0)) {
           this.hitCooldownMap.set(target, now + 90);
-          if (axis === "x") {
-            this.ballVx *= -1;
-          } else {
-            this.ballVy *= -1;
-          }
+          if (axis === "x") this.ballVx *= -1;
+          else this.ballVy *= -1;
           target.takeHit(1);
           break;
         }
       }
 
-      // Secondary bricks
       for (let i = this.secondaryBricks.length - 1; i >= 0; i -= 1) {
         const brick = this.secondaryBricks[i];
         if (!brick.active) continue;
-        const axis = this.collideCircleRect(this.ball.x, this.ball.y, this.ballRadius, brick.x, brick.y, 38, 15);
+        const axis = this.collideCircleRect(this.ball.x, this.ball.y, this.ballRadius, brick.x, brick.y, 52, 12);
         if (axis) {
           if (axis === "x") this.ballVx *= -1;
           else this.ballVy *= -1;
-          this.spawnPixelDebris(brick.x, brick.y, this.levelData.theme.accentHex);
+          this.spawnPixelDebris(brick.x, brick.y, 0x00d8ff);
           sound.playImpact(this.levelData.theme.sfx);
           EventBus.emit("score:add", { points: 5 });
           brick.destroy();
@@ -324,7 +341,7 @@ export class CasseBriquesScene extends BaseMiniGame {
       this.ballVx = 0;
       this.ballVy = 0;
       this.ball.x = this.paddle.x;
-      this.ball.y = this.paddle.y - 18;
+      this.ball.y = this.paddle.y - 20;
       this.loseLife();
     }
   }

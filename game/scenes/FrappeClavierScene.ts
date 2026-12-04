@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface FallingBubble {
@@ -12,6 +13,7 @@ interface FallingBubble {
   isHallucination: boolean;
   target?: InnovationTarget;
   container: Phaser.GameObjects.Container;
+  bgRect: Phaser.GameObjects.Rectangle;
   wordDisplay: string;
   wordClean: string;
   typedCount: number;
@@ -20,7 +22,7 @@ interface FallingBubble {
 }
 
 const SECONDARY_WORDS = ["chat", "prompt", "ia", "code", "token", "modele", "flux", "web"];
-const HALLUCINATION_WORDS = ["err0r", "bug99", "faux"];
+const HALLUCINATION_WORDS = ["err0r", "chatgtp?", "bug99"];
 
 function normalizeWord(raw: string): string {
   return raw
@@ -42,7 +44,7 @@ export class FrappeClavierScene extends BaseMiniGame {
   private lockedBubble: FallingBubble | null = null;
   private spawnElapsed = 0;
   private halluElapsed = 0;
-  private typedBanner!: Phaser.GameObjects.Text;
+  private promptTextObj!: Phaser.GameObjects.Text;
   private keyListener?: (e: KeyboardEvent) => void;
 
   constructor() {
@@ -56,24 +58,21 @@ export class FrappeClavierScene extends BaseMiniGame {
     this.spawnElapsed = 0;
     this.halluElapsed = 0;
 
-    const { annee, innovations, theme, difficulty } = this.levelData;
+    const { innovations, theme, difficulty } = this.levelData;
 
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "Tapez les mots des bulles (sans accents) • Backspace : annuler • Évitez le rouge"
-    );
-
-    // Target rack at top
-    const spacing = Math.min(145, 820 / Math.max(1, innovations.length));
+    // Compact top rack of innovation targets
+    const spacing = Math.min(150, 840 / Math.max(1, innovations.length));
     const startX = 480 - ((innovations.length - 1) * spacing) / 2;
     innovations.forEach((inn, idx) => {
       const target = new InnovationTarget({
         scene: this,
         x: startX + idx * spacing,
-        y: 86,
+        y: 66,
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: 132,
+        height: 58,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => {
           this.bubbles = this.bubbles.filter((b) => {
@@ -87,28 +86,40 @@ export class FrappeClavierScene extends BaseMiniGame {
           this.handleTargetBroken(t);
         },
       });
-      target.setScale(0.76);
       this.registerTarget(target);
       if (idx < 2) {
         this.spawnBubbleForTarget(target);
       }
     });
 
-    // Bottom danger line
-    this.add.rectangle(480, 504, 920, 4, 0x14b8a6, 0.7);
-    this.typedBanner = this.add
-      .text(480, 522, "Mot verrouillé : (tapez la 1re lettre)", {
-        fontSize: "13px",
-        color: "#5eead4",
+    // Bottom ChatGPT-style prompt input bar (PDF p.17)
+    this.add
+      .rectangle(480, 492, 880, 50, 0x343541, 1)
+      .setStrokeStyle(1.5, 0x565869, 1)
+      .setDepth(14);
+    this.promptTextObj = this.add
+      .text(64, 492, "|", {
+        fontFamily: theme.canvasFont,
+        fontSize: "16px",
+        color: "#2DD4BF",
         fontStyle: "bold",
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5)
+      .setDepth(15);
+    this.add
+      .text(896, 492, "Entrée pour valider", {
+        fontFamily: theme.canvasFont,
+        fontSize: "12px",
+        color: "#8E8EA0",
+      })
+      .setOrigin(1, 0.5)
+      .setDepth(15);
 
     this.keyListener = (e: KeyboardEvent) => {
       if (this.isPopupOpen || this.isExternalPaused) return;
       if (e.key === "Backspace") {
         this.lockedBubble = null;
-        this.typedBanner.setText("Mot verrouillé : (tapez la 1re lettre)");
+        this.promptTextObj.setText("|");
         return;
       }
       if (e.key.length !== 1) return;
@@ -129,6 +140,8 @@ export class FrappeClavierScene extends BaseMiniGame {
   private spawnBubbleForTarget(target: InnovationTarget): void {
     if (target.broken || !target.active) return;
     const { display, clean } = pickKeyword(target.innovationName);
+    const activeCount = this.bubbles.length;
+    const baseX = Phaser.Math.Clamp(target.x + (activeCount % 2 === 0 ? -30 : 60), 130, 830);
     this.createBubble({
       id: `${target.innovationId}-${Date.now()}`,
       isInnovation: true,
@@ -136,25 +149,26 @@ export class FrappeClavierScene extends BaseMiniGame {
       target,
       wordDisplay: display,
       wordClean: clean,
-      x: Phaser.Math.Clamp(target.x + Phaser.Math.Between(-45, 45), 95, 865),
-      y: 145,
+      x: baseX,
+      y: 126 + (activeCount % 2) * 52,
       vy: (26 + this.levelData.difficulty.t * 22) * this.levelData.difficulty.speedMultiplier,
     });
   }
 
   private spawnSecondaryBubble(isHallucination: boolean): void {
-    const word = isHallucination
+    const raw = isHallucination
       ? HALLUCINATION_WORDS[Phaser.Math.Between(0, HALLUCINATION_WORDS.length - 1)]
       : SECONDARY_WORDS[Phaser.Math.Between(0, SECONDARY_WORDS.length - 1)];
+    const clean = normalizeWord(raw) || "bug";
 
     this.createBubble({
       id: `sec-${Date.now()}-${Math.random()}`,
       isInnovation: false,
       isHallucination,
-      wordDisplay: word,
-      wordClean: word,
-      x: Phaser.Math.Between(110, 850),
-      y: 145,
+      wordDisplay: raw,
+      wordClean: clean,
+      x: Phaser.Math.Between(120, 840),
+      y: 126,
       vy: 34 * this.levelData.difficulty.speedMultiplier,
     });
   }
@@ -170,22 +184,37 @@ export class FrappeClavierScene extends BaseMiniGame {
     y: number;
     vy: number;
   }): void {
-    const container = this.add.container(cfg.x, cfg.y);
-    const fill = cfg.isHallucination ? 0x7f1d1d : cfg.isInnovation ? 0x0f766e : 0x1e293b;
-    const stroke = cfg.isHallucination ? 0xf87171 : cfg.isInnovation ? 0x2dd4bf : 0x64748b;
-    const bg = this.add
-      .rectangle(0, 0, Math.max(96, cfg.wordDisplay.length * 14 + 24), 34, fill, 0.92)
+    const container = this.add.container(cfg.x, cfg.y).setDepth(8);
+    const fill = cfg.isHallucination ? 0x3b181c : 0x343541;
+    const stroke = cfg.isHallucination ? 0xf87171 : 0x4d4f5c;
+    const w = Math.max(126, cfg.wordDisplay.length * 14 + 46);
+
+    const bgRect = this.add
+      .rectangle(0, 0, w, 40, fill, 0.96)
       .setStrokeStyle(2, stroke, 1)
       .setInteractive({ useHandCursor: true });
+
     const textObj = this.add
-      .text(0, 0, cfg.wordDisplay, {
+      .text(10, 0, cfg.wordDisplay, {
         fontFamily: this.levelData.theme.canvasFont,
-        fontSize: "14px",
-        color: "#f8fafc",
+        fontSize: "15px",
+        color: cfg.isHallucination ? "#FCA5A5" : "#ECECF1",
         fontStyle: "bold",
       })
       .setOrigin(0.5);
-    container.add([bg, textObj]);
+    container.add([bgRect, textObj]);
+
+    if (cfg.target) {
+      renderLucideToPhaserTexture(
+        this,
+        cfg.target.innovationId,
+        { color: "#2DD4BF", strokeWidth: 2, size: 16 },
+        (key) => {
+          if (!container.active || !this.textures.exists(key)) return;
+          container.add(this.add.image(-w / 2 + 18, 0, key));
+        }
+      );
+    }
 
     const bubble: FallingBubble = {
       id: cfg.id,
@@ -193,6 +222,7 @@ export class FrappeClavierScene extends BaseMiniGame {
       isHallucination: cfg.isHallucination,
       target: cfg.target,
       container,
+      bgRect,
       wordDisplay: cfg.wordDisplay,
       wordClean: cfg.wordClean,
       typedCount: 0,
@@ -200,35 +230,51 @@ export class FrappeClavierScene extends BaseMiniGame {
       vy: cfg.vy,
     };
 
-    bg.on(Phaser.Input.Events.POINTER_DOWN, () => {
+    bgRect.on(Phaser.Input.Events.POINTER_DOWN, () => {
       if (this.isPopupOpen || this.isExternalPaused) return;
-      this.lockedBubble = bubble;
-      const donePart = bubble.wordDisplay.slice(0, bubble.typedCount).toUpperCase();
-      const restPart = bubble.wordDisplay.slice(bubble.typedCount);
-      this.typedBanner.setText(`Mot verrouillé : ${donePart}${restPart}`);
+      this.lockBubble(bubble);
       sound.playClick();
     });
 
     this.bubbles.push(bubble);
   }
 
+  private lockBubble(bubble: FallingBubble): void {
+    if (this.lockedBubble && this.lockedBubble !== bubble && this.lockedBubble.container.active) {
+      this.lockedBubble.bgRect.setFillStyle(
+        this.lockedBubble.isHallucination ? 0x3b181c : 0x343541,
+        0.96
+      );
+      this.lockedBubble.textObj.setColor(
+        this.lockedBubble.isHallucination ? "#FCA5A5" : "#ECECF1"
+      );
+    }
+    this.lockedBubble = bubble;
+    if (!bubble.isHallucination) {
+      bubble.bgRect.setFillStyle(0x2dd4bf, 1).setStrokeStyle(2, 0x5eead4, 1);
+      bubble.textObj.setColor("#0F172A");
+    }
+    this.promptTextObj.setText(`${bubble.wordDisplay.slice(0, bubble.typedCount)}|`);
+  }
+
   private handleTypedChar(ch: string): void {
     if (!this.lockedBubble || !this.lockedBubble.container.active) {
       const candidate = this.bubbles.find((b) => b.wordClean.startsWith(ch));
       if (!candidate) return;
-      this.lockedBubble = candidate;
+      this.lockBubble(candidate);
     }
 
     const b = this.lockedBubble;
+    if (!b) return;
     const expected = b.wordClean[b.typedCount];
     if (ch !== expected) return;
 
     b.typedCount += 1;
     sound.playClick();
-    const donePart = b.wordDisplay.slice(0, b.typedCount).toUpperCase();
+    const donePart = b.wordDisplay.slice(0, b.typedCount);
     const restPart = b.wordDisplay.slice(b.typedCount);
     b.textObj.setText(`[${donePart}]${restPart}`);
-    this.typedBanner.setText(`Mot verrouillé : ${donePart}${restPart}`);
+    this.promptTextObj.setText(`${donePart}|`);
 
     if (b.typedCount >= b.wordClean.length) {
       this.completeBubble(b);
@@ -239,12 +285,12 @@ export class FrappeClavierScene extends BaseMiniGame {
     b.container.destroy();
     this.bubbles = this.bubbles.filter((item) => item !== b);
     this.lockedBubble = null;
-    this.typedBanner.setText("Mot verrouillé : (tapez la 1re lettre)");
+    this.promptTextObj.setText("|");
 
     if (b.isHallucination) {
       EventBus.emit("malus:activated", {
         id: "hallucination",
-        label: "🌀 Hallucination (−3s)",
+        label: "Malus : hallucination (-3s)",
         durationMs: 3000,
       });
       if (this.remainingSeconds !== null) {
@@ -274,11 +320,12 @@ export class FrappeClavierScene extends BaseMiniGame {
       const b = this.bubbles[i];
       b.container.y += b.vy * dt;
 
-      if (b.container.y >= 496) {
+      if (b.container.y >= 445) {
         b.container.destroy();
         this.bubbles.splice(i, 1);
         if (this.lockedBubble === b) {
           this.lockedBubble = null;
+          this.promptTextObj.setText("|");
         }
         if (b.isInnovation && b.target && !b.target.broken) {
           this.loseLife();
@@ -289,7 +336,6 @@ export class FrappeClavierScene extends BaseMiniGame {
       }
     }
 
-    // Keep up to 2 staggered active innovation bubbles at once so the player can read & type comfortably
     const activeInnBubbles = this.bubbles.filter((b) => b.isInnovation).length;
     if (activeInnBubbles < 2) {
       for (const t of this.targets) {

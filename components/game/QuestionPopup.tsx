@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import type { Innovation } from "@/types/innovation";
 import { sound } from "@/game/core/sound";
+import { LucideIcon } from "@/components/game/LucideIcon";
+import { CheckCircle2, XCircle } from "lucide-react";
 
 export interface ShuffledChoice {
   text: string;
@@ -71,8 +73,8 @@ export function QuestionPopup({
     >
       <div className="w-full max-w-xl rounded-2xl border border-indigo-400/40 bg-slate-900 p-6 text-slate-100 shadow-2xl">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/20 text-2xl">
-            {innovation.icone}
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
+            <LucideIcon idOrKey={innovation.id} fallbackEmoji={innovation.icone} size={24} />
           </span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
@@ -107,8 +109,8 @@ export function QuestionPopup({
                 className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${style}`}
               >
                 <span>{choice.text}</span>
-                {answered && choice.isCorrect && <span>✅</span>}
-                {answered && !choice.isCorrect && idx === selectedIndex && <span>❌</span>}
+                {answered && choice.isCorrect && <CheckCircle2 size={18} className="text-emerald-400" />}
+                {answered && !choice.isCorrect && idx === selectedIndex && <XCircle size={18} className="text-rose-400" />}
               </button>
             );
           })}

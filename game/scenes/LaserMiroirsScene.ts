@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 type MirrorMode = "open" | "slash" | "backslash";
@@ -12,12 +13,12 @@ interface MirrorCell {
   col: number;
   row: number;
   mode: MirrorMode;
-  line: Phaser.GameObjects.Text;
+  gfx: Phaser.GameObjects.Graphics;
 }
 
-const CELL_SIZE = 78;
-const GRID_LEFT = 110;
-const GRID_TOP = 92;
+const CELL_SIZE = 92;
+const GRID_LEFT = 80;
+const GRID_TOP = 40;
 
 export class LaserMiroirsScene extends BaseMiniGame {
   private mirrors: MirrorCell[] = [];
@@ -45,6 +46,22 @@ export class LaserMiroirsScene extends BaseMiniGame {
     };
   }
 
+  private drawMirrorGlyph(gfx: Phaser.GameObjects.Graphics, mode: MirrorMode): void {
+    gfx.clear();
+    if (mode === "open") {
+      gfx.lineStyle(1.5, 0xffffff, 0.35);
+      gfx.strokeRect(-22, -22, 44, 44);
+      gfx.lineStyle(3, 0xffffff, 0.45);
+      gfx.lineBetween(-14, 0, 14, 0);
+    } else if (mode === "slash") {
+      gfx.lineStyle(7, 0xffffff, 0.98);
+      gfx.lineBetween(-22, 22, 22, -22);
+    } else {
+      gfx.lineStyle(7, 0xffffff, 0.98);
+      gfx.lineBetween(-22, -22, 22, 22);
+    }
+  }
+
   create(): void {
     this.setupCommonLifecycle();
     this.mirrors = [];
@@ -58,25 +75,12 @@ export class LaserMiroirsScene extends BaseMiniGame {
     this.effectElapsed = 0;
     this.wifiOrb = undefined;
 
-    const { annee, innovations, theme, difficulty } = this.levelData;
+    const { innovations, theme, difficulty } = this.levelData;
 
-    this.addSceneHeader(
-      `${annee} • Laser & Miroirs sur Mars`,
-      "Cliquez sur les miroirs (— / \\) pour diriger le laser vers les cibles • Évitez 💎"
-    );
-
-    const g = this.add.graphics();
-    g.lineStyle(1, 0xea580c, 0.24);
-    for (let c = 0; c <= 9; c += 1) {
-      g.lineBetween(GRID_LEFT + c * CELL_SIZE, GRID_TOP, GRID_LEFT + c * CELL_SIZE, GRID_TOP + 5 * CELL_SIZE);
-    }
-    for (let r = 0; r <= 5; r += 1) {
-      g.lineBetween(GRID_LEFT, GRID_TOP + r * CELL_SIZE, GRID_LEFT + 9 * CELL_SIZE, GRID_TOP + r * CELL_SIZE);
-    }
-
+    // Black Metro Laser Emitter at left (col 0, row 2) matching PDF p.7
     const src = this.gridToWorld(0, 2);
-    this.add.rectangle(src.x, src.y, 44, 34, 0x334155).setStrokeStyle(2, 0xef4444, 1);
-    this.add.text(src.x, src.y, "🔦", { fontSize: "20px" }).setOrigin(0.5);
+    this.add.rectangle(src.x - 10, src.y, 34, 62, 0x1d1d1d, 1);
+    this.add.rectangle(src.x - 4, src.y, 10, 10, 0xef4444, 1);
 
     const mirrorCoords = [
       { col: 2, row: 2 },
@@ -86,36 +90,36 @@ export class LaserMiroirsScene extends BaseMiniGame {
     ];
     for (const mc of mirrorCoords) {
       const pos = this.gridToWorld(mc.col, mc.row);
-      const box = this.add
-        .rectangle(pos.x, pos.y, 58, 58, 0x1e293b, 0.88)
-        .setStrokeStyle(2, 0x38bdf8, 0.9)
-        .setInteractive({ useHandCursor: true });
-      const txt = this.add
-        .text(pos.x, pos.y, "—", {
-          fontFamily: theme.canvasFont,
-          fontSize: "26px",
-          color: "#38bdf8",
-          fontStyle: "bold",
-        })
-        .setOrigin(0.5);
-      const cell: MirrorCell = { col: mc.col, row: mc.row, mode: "open", line: txt };
+      const hitArea = this.add
+        .rectangle(pos.x, pos.y, 70, 70, 0xffffff, 0.01)
+        .setInteractive({ useHandCursor: true })
+        .setDepth(12);
+      const gfx = this.add.graphics().setPosition(pos.x, pos.y).setDepth(11);
+      const cell: MirrorCell = { col: mc.col, row: mc.row, mode: "open", gfx };
+      this.drawMirrorGlyph(gfx, "open");
       this.mirrors.push(cell);
 
-      box.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      hitArea.on(Phaser.Input.Events.POINTER_DOWN, () => {
         if (this.isPopupOpen || this.isExternalPaused) return;
         const order: MirrorMode[] = ["open", "slash", "backslash"];
         const next = order[(order.indexOf(cell.mode) + 1) % order.length];
         cell.mode = next;
-        txt.setText(next === "open" ? "—" : next === "slash" ? "/" : "\\");
+        this.drawMirrorGlyph(gfx, next);
         sound.playClick();
         this.recomputeLaser();
       });
     }
 
+    // Cyan diamond crystals with crisp white outline (PDF p.7)
     for (const key of this.forbiddenCoords) {
       const [cStr, rStr] = key.split(":");
       const pos = this.gridToWorld(Number(cStr), Number(rStr));
-      this.add.text(pos.x, pos.y, "💎", { fontSize: "30px" }).setOrigin(0.5);
+      const diamond = this.add
+        .rectangle(pos.x, pos.y, 44, 44, 0x67e8f9, 1)
+        .setStrokeStyle(3, 0xffffff, 1)
+        .setAngle(45)
+        .setDepth(8);
+      void diamond;
     }
 
     const rockSlots = [
@@ -137,6 +141,8 @@ export class LaserMiroirsScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: 78,
+        height: 76,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => {
           this.targetGridMap.delete(`${slot.col}:${slot.row}`);
@@ -144,7 +150,7 @@ export class LaserMiroirsScene extends BaseMiniGame {
           this.recomputeLaser();
         },
       });
-      target.setScale(0.78);
+      target.setDepth(9);
       this.registerTarget(target);
       this.targetGridMap.set(`${slot.col}:${slot.row}`, target);
     });
@@ -212,8 +218,17 @@ export class LaserMiroirsScene extends BaseMiniGame {
       this.crystalHeatMs = 0;
     }
 
-    const beamColor = this.hittingCrystal ? 0xfacc15 : 0xef4444;
-    this.laserGraphics.lineStyle(5, beamColor, 0.92);
+    // Red outer laser + light pink inner core (PDF p.7)
+    const outerColor = this.hittingCrystal ? 0xfacc15 : 0xef4444;
+    this.laserGraphics.lineStyle(6, outerColor, 0.92);
+    this.laserGraphics.beginPath();
+    this.laserGraphics.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i += 1) {
+      this.laserGraphics.lineTo(points[i].x, points[i].y);
+    }
+    this.laserGraphics.strokePath();
+
+    this.laserGraphics.lineStyle(2.5, 0xfbcfe8, 0.96);
     this.laserGraphics.beginPath();
     this.laserGraphics.moveTo(points[0].x, points[0].y);
     for (let i = 1; i < points.length; i += 1) {
@@ -225,14 +240,23 @@ export class LaserMiroirsScene extends BaseMiniGame {
   private spawnWifiBonus(): void {
     if (this.wifiOrb || this.isPopupOpen || this.isExternalPaused) return;
     const orb = this.add.container(860, 270).setDepth(20);
-    const bg = this.add.circle(0, 0, 20, 0x0ea5e9, 0.95).setStrokeStyle(2, 0xffffff, 1);
-    const ico = this.add.text(0, 0, "📡", { fontSize: "20px" }).setOrigin(0.5);
-    orb.add([bg, ico]);
-    orb.setSize(40, 40).setInteractive({ useHandCursor: true });
+    const bg = this.add.rectangle(0, 0, 44, 44, 0x603cba, 0.96).setStrokeStyle(2, 0xffffff, 1);
+    orb.add(bg);
+    orb.setSize(44, 44).setInteractive({ useHandCursor: true });
+
+    renderLucideToPhaserTexture(
+      this,
+      "ui:wifi",
+      { color: "#FFFFFF", strokeWidth: 2.2, size: 22 },
+      (key) => {
+        if (!orb.active || !this.textures.exists(key)) return;
+        orb.add(this.add.image(0, 0, key));
+      }
+    );
 
     orb.on(Phaser.Input.Events.POINTER_DOWN, () => {
       this.wifiUntil = this.time.now + 5000;
-      EventBus.emit("bonus:activated", { id: "wifi", label: "📡 Wi-Fi perçant (5s)", durationMs: 5000 });
+      EventBus.emit("bonus:activated", { id: "wifi", label: "Wi-Fi bonus 5s", durationMs: 5000 });
       sound.playSuccess();
       this.recomputeLaser();
       orb.destroy();
@@ -280,7 +304,11 @@ export class LaserMiroirsScene extends BaseMiniGame {
         this.spawnWifiBonus();
       } else {
         this.sandstormUntil = this.time.now + 3500;
-        EventBus.emit("malus:activated", { id: "tempete", label: "🌪️ Tempête Mars (3.5s)", durationMs: 3500 });
+        EventBus.emit("malus:activated", {
+          id: "tempete",
+          label: "Tempête Mars (3.5s)",
+          durationMs: 3500,
+        });
         sound.playFail();
       }
     }

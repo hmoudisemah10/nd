@@ -21,6 +21,13 @@ const SYMBOL_ICON: Record<GestureSymbol, string> = {
   v: "∨",
   carre: "□",
 };
+const SYMBOL_COLOR: Record<GestureSymbol, string> = {
+  cercle: "#38BDF8",
+  triangle: "#FACC15",
+  zigzag: "#FB7185",
+  v: "#4ADE80",
+  carre: "#C084FC",
+};
 
 export class GestesMagiquesScene extends BaseMiniGame {
   private panels: GesturePanel[] = [];
@@ -40,21 +47,9 @@ export class GestesMagiquesScene extends BaseMiniGame {
     this.strokePoints = [];
     this.isDrawing = false;
 
-    const { annee, innovations, theme, difficulty } = this.levelData;
+    const { innovations, theme, difficulty } = this.levelData;
 
-    // Glassmorphism floating background shapes
-    this.add.circle(210, 180, 140, 0x38bdf8, 0.08);
-    this.add.circle(760, 320, 160, 0xc084fc, 0.08);
-
-    this.addSceneHeader(
-      `${annee} • ${theme.eraLabel}`,
-      "Dessinez le symbole (◯ △ ⚡ ∨ □), cliquez un bouton en bas ou tapez 1–5 !"
-    );
-
-    // Danger line
-    this.add.rectangle(480, 488, 920, 4, 0xf43f5e, 0.75);
-
-    const spacing = Math.min(165, 780 / Math.max(1, innovations.length));
+    const spacing = Math.min(180, 840 / Math.max(1, innovations.length));
     const startX = 480 - ((innovations.length - 1) * spacing) / 2;
 
     innovations.forEach((inn, idx) => {
@@ -62,24 +57,26 @@ export class GestesMagiquesScene extends BaseMiniGame {
       const target = new InnovationTarget({
         scene: this,
         x: startX + idx * spacing,
-        y: 120 + (idx % 2) * 35,
+        y: 135 + (idx % 2) * 38,
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: 155,
+        height: 132,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => {
           this.panels = this.panels.filter((p) => p.target !== t);
           this.handleTargetBroken(t);
         },
       });
-      target.setScale(0.84);
+      target.setAngle(idx % 2 === 0 ? -1.8 : 1.8);
 
       const badge = this.add
-        .text(0, -52, SYMBOL_ICON[sym], {
+        .text(0, 36, SYMBOL_ICON[sym], {
+          fontFamily: theme.canvasFont,
           fontSize: "24px",
-          color: "#ffffff",
-          backgroundColor: "rgba(30, 41, 59, 0.85)",
-          padding: { x: 8, y: 2 },
+          color: SYMBOL_COLOR[sym],
+          fontStyle: "bold",
         })
         .setOrigin(0.5);
       target.add(badge);
@@ -95,27 +92,30 @@ export class GestesMagiquesScene extends BaseMiniGame {
 
     this.strokeGraphics = this.add.graphics().setDepth(20);
     this.feedbackText = this.add
-      .text(480, 472, "Tracez un geste, tapez 1–5 ou cliquez un symbole ci-dessous :", {
+      .text(32, 496, "Dessine le symbole de la fenêtre pour la briser", {
         fontFamily: theme.canvasFont,
         fontSize: "12px",
-        color: "#e2e8f0",
+        color: "#FFFFFF",
+        backgroundColor: "rgba(255, 255, 255, 0.2)",
+        padding: { x: 14, y: 7 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5)
+      .setDepth(15);
 
-    // 5 clickable spatial glass buttons at bottom
+    // 5 clickable spatial glass symbol buttons bottom-right
     SYMBOLS.forEach((sym, idx) => {
-      const bx = 260 + idx * 110;
-      const by = 514;
+      const bx = 560 + idx * 78;
+      const by = 496;
       const btnBg = this.add
-        .rectangle(bx, by, 92, 34, 0x1e1b4b, 0.9)
-        .setStrokeStyle(1.5, theme.primaryHex, 0.8)
+        .rectangle(bx, by, 66, 36, 0xffffff, 0.25)
+        .setStrokeStyle(1.5, 0xffffff, 0.65)
         .setInteractive({ useHandCursor: true })
         .setDepth(15);
       this.add
-        .text(bx, by, `[${idx + 1}] ${SYMBOL_ICON[sym]}`, {
+        .text(bx, by, `${idx + 1} ${SYMBOL_ICON[sym]}`, {
           fontFamily: theme.canvasFont,
           fontSize: "14px",
-          color: "#f8fafc",
+          color: "#FFFFFF",
           fontStyle: "bold",
         })
         .setOrigin(0.5)
@@ -129,7 +129,7 @@ export class GestesMagiquesScene extends BaseMiniGame {
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer) => {
       if (this.isPopupOpen || this.isExternalPaused) return;
-      if (p.y >= 490) return; // Bottom symbol bar handles its own clicks
+      if (p.y >= 468 && p.x >= 500) return;
       this.isDrawing = true;
       this.strokePoints = [{ x: p.x, y: p.y }];
       this.strokeGraphics.clear();
@@ -149,7 +149,7 @@ export class GestesMagiquesScene extends BaseMiniGame {
       if (result.name) {
         this.applySymbolStrike(result.name);
       } else {
-        this.feedbackText.setText("Geste non reconnu — réessayez ou utilisez 1–5").setColor("#fda4af");
+        this.feedbackText.setText("Geste non reconnu — réessayez ou cliquez 1–5");
       }
     });
 
@@ -173,13 +173,17 @@ export class GestesMagiquesScene extends BaseMiniGame {
   private drawStroke(): void {
     this.strokeGraphics.clear();
     if (this.strokePoints.length < 2) return;
-    this.strokeGraphics.lineStyle(4, 0x38bdf8, 0.95);
+    // Thick white rounded spatial gesture stroke + handle circle (PDF p.18)
+    this.strokeGraphics.lineStyle(6, 0xffffff, 0.96);
     this.strokeGraphics.beginPath();
     this.strokeGraphics.moveTo(this.strokePoints[0].x, this.strokePoints[0].y);
     for (let i = 1; i < this.strokePoints.length; i += 1) {
       this.strokeGraphics.lineTo(this.strokePoints[i].x, this.strokePoints[i].y);
     }
     this.strokeGraphics.strokePath();
+    const last = this.strokePoints[this.strokePoints.length - 1];
+    this.strokeGraphics.fillStyle(0xffffff, 1);
+    this.strokeGraphics.fillCircle(last.x, last.y, 7);
   }
 
   private applySymbolStrike(sym: GestureSymbol): void {
@@ -192,21 +196,21 @@ export class GestesMagiquesScene extends BaseMiniGame {
         if (!broke) {
           const nextSym = SYMBOLS[(SYMBOLS.indexOf(panel.symbol) + 1) % SYMBOLS.length];
           panel.symbol = nextSym;
-          panel.badge.setText(SYMBOL_ICON[nextSym]);
+          panel.badge.setText(SYMBOL_ICON[nextSym]).setColor(SYMBOL_COLOR[nextSym]);
           panel.target.y = Math.max(115, panel.target.y - 26);
         }
       }
     }
 
     if (hitCount > 0) {
-      this.feedbackText
-        .setText(`✨ Geste ${SYMBOL_ICON[sym]} (${sym}) reconnu ! ${hitCount} cible(s) touchée(s)`)
-        .setColor("#6ee7b7");
+      this.feedbackText.setText(
+        `Geste ${SYMBOL_ICON[sym]} reconnu — ${hitCount} cible(s) touchée(s)`
+      );
       sound.playSuccess();
     } else {
-      this.feedbackText
-        .setText(`Geste ${SYMBOL_ICON[sym]} (${sym}) — aucune cible avec ce symbole`)
-        .setColor("#fde047");
+      this.feedbackText.setText(
+        `Aucune fenêtre active avec ${SYMBOL_ICON[sym]}`
+      );
     }
   }
 
@@ -217,8 +221,8 @@ export class GestesMagiquesScene extends BaseMiniGame {
     for (const panel of this.panels) {
       if (panel.target.broken || !panel.target.active) continue;
       panel.target.y += panel.vy * dt;
-      if (panel.target.y >= 462) {
-        panel.target.y = 130;
+      if (panel.target.y >= 450) {
+        panel.target.y = 135;
         this.loseLife();
       }
     }

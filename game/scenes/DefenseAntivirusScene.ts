@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface Point {
@@ -51,8 +52,8 @@ export class DefenseAntivirusScene extends BaseMiniGame {
   private budget = 150;
   private freeTowers = 0;
   private confinementUntil = 0;
-  private budgetText!: Phaser.GameObjects.Text;
   private statusBanner!: Phaser.GameObjects.Text;
+  private slotMarkers = new Map<string, Phaser.GameObjects.Container>();
   private towers: Tower[] = [];
   private occupiedCells = new Set<string>();
   private pathCells = new Set<string>();
@@ -77,6 +78,7 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     this.budget = 150;
     this.freeTowers = 0;
     this.confinementUntil = 0;
+    this.slotMarkers.clear();
     this.towers = [];
     this.occupiedCells.clear();
     this.pathCells.clear();
@@ -88,75 +90,79 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     this.cloudElapsed = 0;
     this.cloudOrb = undefined;
 
-    const { annee, theme } = this.levelData;
+    const { theme } = this.levelData;
 
-    this.drawLabGrid();
     this.markPathCells();
-
-    this.budgetText = this.add
-      .text(20, 12, `Budget : ${this.budget} 💉 (50/tour) • Clic case = vaccin`, {
-        fontFamily: theme.canvasFont,
-        fontSize: "13px",
-        color: "#e0f2fe",
-        fontStyle: "bold",
-        backgroundColor: "rgba(2, 6, 23, 0.78)",
-        padding: { x: 10, y: 4 },
-      })
-      .setDepth(20);
-
-    this.add
-      .text(940, 12, `${annee} • ${theme.eraLabel}`, {
-        fontFamily: theme.canvasFont,
-        fontSize: "13px",
-        color: theme.primary,
-        fontStyle: "bold",
-        backgroundColor: "rgba(2, 6, 23, 0.78)",
-        padding: { x: 10, y: 4 },
-      })
-      .setOrigin(1, 0)
-      .setDepth(20);
+    this.drawNeomorphBoard();
+    this.drawEmptyTowerSlots();
 
     this.statusBanner = this.add
-      .text(480, 515, "Protégez l'hôpital 🏥 à droite ! Cassez les caisses-innovations des boss.", {
+      .text(480, 512, "Tour 40 · Clique sur une case libre (+) pour poser un vaccin", {
         fontFamily: theme.canvasFont,
         fontSize: "12px",
-        color: "#a7f3d0",
+        color: "#44506A",
         fontStyle: "bold",
-        backgroundColor: "rgba(2, 6, 23, 0.78)",
-        padding: { x: 10, y: 4 },
+        backgroundColor: "#E4E9F0",
+        padding: { x: 14, y: 5 },
       })
       .setOrigin(0.5)
       .setDepth(20);
 
-    // Hospital goal
-    this.add
-      .rectangle(900, 265, 64, 64, 0x1e3a8a, 0.9)
-      .setStrokeStyle(2, 0x38bdf8, 1);
-    this.add.text(900, 265, "🏥", { fontSize: "30px" }).setOrigin(0.5);
+    // Raised neomorphic Hospital tile at exit (PDF p.15)
+    const hosp = this.add.container(900, 265).setDepth(6);
+    const hGfx = this.add.graphics();
+    hGfx.fillStyle(0xffffff, 0.9);
+    hGfx.fillRoundedRect(-36, -36, 68, 68, 16);
+    hGfx.fillStyle(0xc2c8d1, 0.95);
+    hGfx.fillRoundedRect(-30, -30, 68, 68, 16);
+    hGfx.fillStyle(0xe4e9f0, 1);
+    hGfx.fillRoundedRect(-34, -34, 68, 68, 16);
+    const hTxt = this.add
+      .text(0, 18, "Hôpital", {
+        fontFamily: theme.canvasFont,
+        fontSize: "10px",
+        color: "#44506A",
+        fontStyle: "bold",
+      })
+      .setOrigin(0.5);
+    hosp.add([hGfx, hTxt]);
+    renderLucideToPhaserTexture(
+      this,
+      "ui:hospital",
+      { color: "#44506A", strokeWidth: 2, size: 26 },
+      (key) => {
+        if (!hosp.active || !this.textures.exists(key)) return;
+        hosp.add(this.add.image(0, -6, key));
+      }
+    );
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.isPopupOpen || this.isExternalPaused) return;
       this.tryPlaceTower(pointer.x, pointer.y);
     });
 
-    // Spawn first boss immediately so player sees target right away
+    this.emitDefenseState();
     this.spawnNextBoss();
   }
 
-  private drawLabGrid(): void {
+  private emitDefenseState(): void {
+    EventBus.emit("defense:state", {
+      budget: this.budget,
+      freeTowers: this.freeTowers,
+      confinementActive: this.time.now < this.confinementUntil,
+    });
+  }
+
+  private drawNeomorphBoard(): void {
     const g = this.add.graphics();
-    g.lineStyle(1, 0x3b82f6, 0.16);
-    for (let col = 0; col <= 12; col += 1) {
-      const x = col * this.cellW;
-      g.lineBetween(x, this.topOffset, x, this.topOffset + 6 * this.cellH);
-    }
-    for (let row = 0; row <= 6; row += 1) {
-      const y = this.topOffset + row * this.cellH;
-      g.lineBetween(0, y, 960, y);
-    }
+    // Recessed inset board
+    g.fillStyle(0xcbd3de, 0.7);
+    g.fillRoundedRect(24, 24, 912, 466, 26);
+    g.fillStyle(0xe4e9f0, 1);
+    g.fillRoundedRect(28, 28, 904, 458, 24);
 
-    // Draw corridor path
-    g.lineStyle(34, 0x1e293b, 0.9);
+    // Light-gray corridor path
+    g.lineStyle(40, 0xd4dbe5, 1);
     g.beginPath();
     g.moveTo(PATH_POINTS[0].x, PATH_POINTS[0].y);
     for (let i = 1; i < PATH_POINTS.length; i += 1) {
@@ -164,13 +170,62 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     }
     g.strokePath();
 
-    g.lineStyle(2, 0x38bdf8, 0.45);
-    g.beginPath();
-    g.moveTo(PATH_POINTS[0].x, PATH_POINTS[0].y);
-    for (let i = 1; i < PATH_POINTS.length; i += 1) {
-      g.lineTo(PATH_POINTS[i].x, PATH_POINTS[i].y);
+    // Dashed white centerline along path
+    g.lineStyle(2.5, 0xffffff, 0.9);
+    for (let i = 0; i < PATH_POINTS.length - 1; i += 1) {
+      const a = PATH_POINTS[i];
+      const b = PATH_POINTS[i + 1];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const step = 16;
+      for (let d = 0; d < len; d += step * 2) {
+        const t1 = d / len;
+        const t2 = Math.min(1, (d + step) / len);
+        g.lineBetween(
+          Phaser.Math.Linear(a.x, b.x, t1),
+          Phaser.Math.Linear(a.y, b.y, t1),
+          Phaser.Math.Linear(a.x, b.x, t2),
+          Phaser.Math.Linear(a.y, b.y, t2)
+        );
+      }
     }
-    g.strokePath();
+  }
+
+  private drawEmptyTowerSlots(): void {
+    const sampleSlots = [
+      "3:1",
+      "3:4",
+      "6:1",
+      "6:4",
+      "1:1",
+      "7:1",
+      "4:3",
+    ];
+    for (const key of sampleSlots) {
+      if (this.pathCells.has(key)) continue;
+      const [cStr, rStr] = key.split(":");
+      const col = Number(cStr);
+      const row = Number(rStr);
+      const cx = col * this.cellW + this.cellW / 2;
+      const cy = this.topOffset + row * this.cellH + this.cellH / 2;
+
+      const slot = this.add.container(cx, cy);
+      const gfx = this.add.graphics();
+      gfx.fillStyle(0xc8d0da, 0.9);
+      gfx.fillRoundedRect(-23, -23, 46, 46, 12);
+      gfx.fillStyle(0xf2f5f9, 0.9);
+      gfx.fillRoundedRect(-20, -20, 44, 44, 12);
+      gfx.fillStyle(0xe4e9f0, 1);
+      gfx.fillRoundedRect(-21, -21, 42, 42, 11);
+      const plus = this.add
+        .text(0, 0, "+", {
+          fontFamily: this.levelData.theme.canvasFont,
+          fontSize: "20px",
+          color: "#64748B",
+        })
+        .setOrigin(0.5);
+      slot.add([gfx, plus]);
+      this.slotMarkers.set(key, slot);
+    }
   }
 
   private markPathCells(): void {
@@ -192,8 +247,8 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     if (this.time.now < this.confinementUntil) {
       sound.playFail();
       this.statusBanner
-        .setText("🔒 CONFINEMENT actif ! Impossible de poser une tour.")
-        .setColor(this.levelData.theme.tone === "light" ? "#dc2626" : "#fca5a5");
+        .setText("Confinement actif ! Pose de tour suspendue.")
+        .setColor("#B91C1C");
       return;
     }
 
@@ -208,8 +263,8 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     if (this.budget < cost) {
       sound.playFail();
       this.statusBanner
-        .setText("Budget insuffisant (50 crédits requis).")
-        .setColor(this.levelData.theme.tone === "light" ? "#b45309" : "#fde047");
+        .setText("Budget insuffisant (50 requis).")
+        .setColor("#B45309");
       return;
     }
 
@@ -218,16 +273,38 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     } else {
       this.budget -= cost;
     }
-    this.updateBudgetText();
+    this.emitDefenseState();
+
+    const oldSlot = this.slotMarkers.get(key);
+    if (oldSlot) {
+      oldSlot.destroy();
+      this.slotMarkers.delete(key);
+    }
 
     const cx = col * this.cellW + this.cellW / 2;
     const cy = this.topOffset + row * this.cellH + this.cellH / 2;
     this.occupiedCells.add(key);
 
-    this.add
-      .circle(cx, cy, 22, 0x2563eb, 0.9)
-      .setStrokeStyle(2, 0x93c5fd, 1);
-    this.add.text(cx, cy, "💉", { fontSize: "20px" }).setOrigin(0.5);
+    // Raised neomorphic vaccine tower tile (PDF p.15)
+    const tile = this.add.container(cx, cy).setDepth(5);
+    const g = this.add.graphics();
+    g.fillStyle(0xffffff, 0.95);
+    g.fillRoundedRect(-26, -26, 48, 48, 12);
+    g.fillStyle(0xc2c8d1, 0.95);
+    g.fillRoundedRect(-20, -20, 48, 48, 12);
+    g.fillStyle(0xe4e9f0, 1);
+    g.fillRoundedRect(-24, -24, 48, 48, 12);
+    tile.add(g);
+
+    renderLucideToPhaserTexture(
+      this,
+      "ui:syringe",
+      { color: "#4FA58A", strokeWidth: 2.2, size: 22 },
+      (tex) => {
+        if (!tile.active || !this.textures.exists(tex)) return;
+        tile.add(this.add.image(0, 0, tex));
+      }
+    );
 
     this.towers.push({
       x: cx,
@@ -237,23 +314,17 @@ export class DefenseAntivirusScene extends BaseMiniGame {
       cooldown: 0,
       range: 195,
     });
+    this.statusBanner
+      .setText("Tour-vaccin déployée ! Protection active.")
+      .setColor("#0F766E");
     sound.playClick();
   }
 
-  private updateBudgetText(): void {
-    const freeNote = this.freeTowers > 0 ? ` (${this.freeTowers} gratuite)` : "";
-    this.budgetText.setText(
-      `Budget : ${this.budget} 💉 (50/tour${freeNote}) • Clic case = vaccin`
-    );
-  }
-
   private spawnSecondaryVirus(): void {
-    const container = this.add.container(PATH_POINTS[0].x, PATH_POINTS[0].y);
-    const circle = this.add
-      .circle(0, 0, 15, 0x16a34a, 0.92)
-      .setStrokeStyle(2, 0x86efac, 1);
-    const ico = this.add.text(0, 0, "🦠", { fontSize: "18px" }).setOrigin(0.5);
-    container.add([circle, ico]);
+    const container = this.add.container(PATH_POINTS[0].x, PATH_POINTS[0].y).setDepth(6);
+    const shadow = this.add.circle(2, 3, 15, 0x94a3b8, 0.35);
+    const circle = this.add.circle(0, 0, 15, 0xe98a8a, 1);
+    container.add([shadow, circle]);
 
     this.entities.push({
       isBoss: false,
@@ -276,16 +347,18 @@ export class DefenseAntivirusScene extends BaseMiniGame {
       innovation,
       maxHits: this.levelData.difficulty.targetHits,
       theme: this.levelData.theme,
+      width: 96,
+      height: 76,
       onHit: (t, rem) => this.handleTargetHit(t, rem),
       onBreak: (t) => {
         this.entities = this.entities.filter((e) => e.target !== t);
         this.budget += 40;
-        this.updateBudgetText();
+        this.emitDefenseState();
         this.handleTargetBroken(t);
         this.spawnNextBoss();
       },
     }).skin("lab");
-    target.setScale(0.76);
+    target.setScale(0.84).setDepth(8);
     this.registerTarget(target);
 
     this.entities.push({
@@ -301,27 +374,40 @@ export class DefenseAntivirusScene extends BaseMiniGame {
   private spawnCloudBonus(): void {
     if (this.cloudOrb || this.isPopupOpen || this.isExternalPaused) return;
 
-    const orb = this.add.container(80, 480);
-    const bg = this.add
-      .circle(0, 0, 22, 0x0ea5e9, 0.95)
-      .setStrokeStyle(2, 0xffffff, 1);
-    const ico = this.add.text(0, 0, "☁️", { fontSize: "22px" }).setOrigin(0.5);
-    orb.add([bg, ico]);
+    const orb = this.add.container(80, 475).setDepth(15);
+    const g = this.add.graphics();
+    g.fillStyle(0xffffff, 0.9);
+    g.fillCircle(-2, -2, 22);
+    g.fillStyle(0xc2c8d1, 0.9);
+    g.fillCircle(3, 3, 22);
+    g.fillStyle(0xe4e9f0, 1);
+    g.fillCircle(0, 0, 22);
+    orb.add(g);
     orb.setSize(44, 44).setInteractive({ useHandCursor: true });
+
+    renderLucideToPhaserTexture(
+      this,
+      "ui:cloud",
+      { color: "#0284C7", strokeWidth: 2.2, size: 22 },
+      (key) => {
+        if (!orb.active || !this.textures.exists(key)) return;
+        orb.add(this.add.image(0, 0, key));
+      }
+    );
 
     orb.on(Phaser.Input.Events.POINTER_DOWN, () => {
       if (this.isPopupOpen || this.isExternalPaused) return;
       this.budget += 75;
       this.freeTowers += 1;
-      this.updateBudgetText();
+      this.emitDefenseState();
       EventBus.emit("bonus:activated", {
         id: "cloud",
-        label: "☁️ Cloud (+75 & 1 tour gratuite)",
+        label: "Cloud gratuit (+75)",
         durationMs: 6000,
       });
       this.statusBanner
-        .setText("☁️ Bonus Cloud ! +75 crédits et prochaine tour gratuite !")
-        .setColor(this.levelData.theme.tone === "light" ? "#047857" : "#6ee7b7");
+        .setText("Cloud gratuit ! +75 crédits et prochaine tour offerte !")
+        .setColor("#0F766E");
       sound.playSuccess();
       orb.destroy();
       this.cloudOrb = undefined;
@@ -330,7 +416,7 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     this.cloudOrb = orb;
     this.tweens.add({
       targets: orb,
-      x: 860,
+      x: 840,
       duration: 7000,
       onComplete: () => {
         if (orb.active) orb.destroy();
@@ -341,14 +427,15 @@ export class DefenseAntivirusScene extends BaseMiniGame {
 
   private triggerConfinementMalus(): void {
     this.confinementUntil = this.time.now + 5000;
+    this.emitDefenseState();
     EventBus.emit("malus:activated", {
       id: "confinement",
-      label: "🔒 Confinement (5s)",
+      label: "Confinement 5 s",
       durationMs: 5000,
     });
     this.statusBanner
-      .setText("🔒 Confinement 5 s : pose de nouvelles tours suspendue !")
-      .setColor(this.levelData.theme.tone === "light" ? "#dc2626" : "#fda4af");
+      .setText("Confinement 5 s : pose de nouvelles tours suspendue !")
+      .setColor("#B91C1C");
     sound.playFail();
   }
 
@@ -356,7 +443,6 @@ export class DefenseAntivirusScene extends BaseMiniGame {
     if (this.isPopupOpen || this.isExternalPaused) return;
     const dt = delta / 1000;
 
-    // Periodic spawns
     this.spawnElapsed += delta;
     if (this.spawnElapsed >= 2900) {
       this.spawnElapsed = 0;
@@ -381,7 +467,6 @@ export class DefenseAntivirusScene extends BaseMiniGame {
       }
     }
 
-    // Move viruses and bosses along path
     for (let i = this.entities.length - 1; i >= 0; i -= 1) {
       const entity = this.entities[i];
       if (!entity.sprite.active || entity.target?.broken) {
@@ -416,7 +501,6 @@ export class DefenseAntivirusScene extends BaseMiniGame {
       }
     }
 
-    // Tower targeting & firing
     for (const tower of this.towers) {
       tower.cooldown = Math.max(0, tower.cooldown - delta);
       if (tower.cooldown > 0 || this.entities.length === 0) continue;
@@ -435,7 +519,7 @@ export class DefenseAntivirusScene extends BaseMiniGame {
       if (best) {
         tower.cooldown = 620;
         const angle = Phaser.Math.Angle.Between(tower.x, tower.y, best.sprite.x, best.sprite.y);
-        const dot = this.add.circle(tower.x, tower.y, 5, 0x38bdf8, 1);
+        const dot = this.add.circle(tower.x, tower.y, 5, 0x4fa58a, 1).setDepth(7);
         this.projectiles.push({
           dot,
           vx: Math.cos(angle) * 420,
@@ -445,7 +529,6 @@ export class DefenseAntivirusScene extends BaseMiniGame {
       }
     }
 
-    // Move projectiles & detect hits
     for (let i = this.projectiles.length - 1; i >= 0; i -= 1) {
       const p = this.projectiles[i];
       p.lifeMs -= delta;
@@ -466,7 +549,7 @@ export class DefenseAntivirusScene extends BaseMiniGame {
             sound.playImpact("lab");
             if (ent.hp <= 0) {
               this.budget += 25;
-              this.updateBudgetText();
+              this.emitDefenseState();
               EventBus.emit("score:add", { points: 15 });
               ent.sprite.destroy();
               this.entities.splice(j, 1);

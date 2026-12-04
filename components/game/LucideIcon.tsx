@@ -1,6 +1,7 @@
 "use client";
 
-import { getLucideIconComponent } from "@/game/core/icons";
+import { createElement } from "react";
+import { getInnovationIconName, LUCIDE_ICON_REGISTRY } from "@/game/core/icons";
 
 export interface LucideIconProps {
   idOrKey: string;
@@ -21,8 +22,8 @@ export function LucideIcon({
   className,
   crispEdges = false,
 }: LucideIconProps) {
-  const IconComp = getLucideIconComponent(idOrKey);
-  if (!IconComp) {
+  const iconName = getInnovationIconName(idOrKey);
+  if (!iconName) {
     return (
       <span className={className} aria-hidden="true">
         {fallbackEmoji}
@@ -30,14 +31,12 @@ export function LucideIcon({
     );
   }
 
-  return (
-    <IconComp
-      size={size}
-      strokeWidth={strokeWidth}
-      color={color}
-      className={className}
-      shapeRendering={crispEdges ? "crispEdges" : undefined}
-      aria-hidden="true"
-    />
-  );
+  return createElement(LUCIDE_ICON_REGISTRY[iconName], {
+    size,
+    strokeWidth,
+    color,
+    className,
+    shapeRendering: crispEdges ? "crispEdges" : undefined,
+    "aria-hidden": true,
+  });
 }

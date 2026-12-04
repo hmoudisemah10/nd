@@ -4,6 +4,7 @@ import * as Phaser from "phaser";
 import { BaseMiniGame } from "@/game/core/BaseMiniGame";
 import { EventBus } from "@/game/core/EventBus";
 import { InnovationTarget } from "@/game/core/InnovationTarget";
+import { renderLucideToPhaserTexture } from "@/game/core/icons";
 import { sound } from "@/game/core/sound";
 
 interface MovingTarget {
@@ -18,16 +19,17 @@ interface PillarBlock {
 
 export class LancePierreScene extends BaseMiniGame {
   private readonly anchorX = 145;
-  private readonly anchorY = 400;
-  private projectile!: Phaser.GameObjects.Arc;
+  private readonly anchorY = 365;
+  private projectile!: Phaser.GameObjects.Container;
   private projVx = 0;
   private projVy = 0;
   private projectileFired = false;
   private isDragging = false;
-  private dragPoint = { x: 145, y: 400 };
+  private dragPoint = { x: 145, y: 365 };
   private aimGraphics!: Phaser.GameObjects.Graphics;
   private shotsLeft = 5;
   private shotsText!: Phaser.GameObjects.Text;
+  private tickerText?: Phaser.GameObjects.Text;
   private pillars: PillarBlock[] = [];
   private movingTargets: MovingTarget[] = [];
   private hitCooldownMap = new Map<InnovationTarget, number>();
@@ -59,38 +61,72 @@ export class LancePierreScene extends BaseMiniGame {
     this.shotIdleTimer = 0;
 
     const { annee, innovations, theme, difficulty } = this.levelData;
+    const isWeb20 = annee === 2008;
 
-    if (annee === 2008) {
-      this.add.rectangle(480, 18, 960, 28, 0x7f1d1d, 0.85);
+    if (isWeb20) {
+      // Tilted glossy pink NEW! badge (PDF p.3)
+      const badge = this.add.container(675, 86).setAngle(-12).setDepth(6);
+      badge.add(this.add.circle(0, 0, 44, 0xff2a6d, 1));
+      badge.add(
+        this.add
+          .text(0, 0, "NEW !", {
+            fontFamily: theme.canvasFont,
+            fontSize: "17px",
+            color: "#FFFFFF",
+            fontStyle: "bold",
+          })
+          .setOrigin(0.5)
+      );
+
+      // Gray shelf + soft reflection under targets (PDF p.3)
+      this.add.rectangle(715, 456, 360, 14, 0x94a3b8, 1);
+      this.add.rectangle(715, 476, 320, 20, 0xcbd5e1, 0.35);
+
+      // Wooden Y-slingshot (PDF p.3)
+      const sling = this.add.graphics().setDepth(4);
+      sling.lineStyle(12, 0x8b5a2b, 1);
+      sling.lineBetween(this.anchorX, 458, this.anchorX, 396);
+      sling.lineBetween(this.anchorX, 396, this.anchorX - 24, 354);
+      sling.lineBetween(this.anchorX, 396, this.anchorX + 24, 354);
+
+      // Red scrolling ticker bar at bottom (PDF p.3)
+      this.add.rectangle(480, 518, 960, 44, 0xc4121a, 1).setDepth(20);
+      this.tickerText = this.add
+        .text(
+          960,
+          518,
+          "▼ KRACH BOURSIER     ▼ BANQUES EN DIFFICULTÉ     ▼ MARCHÉS EN CHUTE     ▼ CASSEZ LES COFFRES",
+          {
+            fontFamily: theme.canvasFont,
+            fontSize: "13px",
+            color: "#FFFFFF",
+            fontStyle: "bold",
+          }
+        )
+        .setOrigin(0, 0.5)
+        .setDepth(21);
+    } else {
+      // 2016 GPS capsule indicator
       this.add
-        .text(480, 18, "📉 KRACH 2008 • DOW −777 • CASSEZ LES COFFRES-FORTS !", {
+        .text(850, 502, "Bonus IA : visée auto", {
           fontFamily: theme.canvasFont,
           fontSize: "12px",
-          color: "#fecaca",
+          color: "#FFFFFF",
+          backgroundColor: "#1E293B",
+          padding: { x: 14, y: 7 },
           fontStyle: "bold",
         })
-        .setOrigin(0.5);
-    } else {
-      this.addSceneHeader(
-        `${annee} • ${theme.eraLabel}`,
-        "Tirez vers l'arrière à gauche puis relâchez pour viser les cibles !"
-      );
+        .setOrigin(0.5)
+        .setDepth(15);
     }
 
-    // Ground
-    this.add.rectangle(480, 526, 960, 28, theme.primaryHex, 0.28).setStrokeStyle(1.5, theme.primaryHex, 0.6);
-
-    // Slingshot fork
-    this.add.rectangle(this.anchorX, 460, 14, 110, 0x92400e).setStrokeStyle(1.5, 0xfbbf24, 0.5);
-    this.add.circle(this.anchorX, this.anchorY, 8, theme.accentHex, 0.9);
-
     this.shotsText = this.add
-      .text(20, 44, `Projectiles : ${this.shotsLeft} / 5`, {
+      .text(24, 24, `Tirs : ${this.shotsLeft} / 5`, {
         fontFamily: theme.canvasFont,
-        fontSize: "13px",
-        color: "#fde047",
-        backgroundColor: "rgba(2, 6, 23, 0.78)",
-        padding: { x: 8, y: 4 },
+        fontSize: "12px",
+        color: isWeb20 ? "#1E293B" : "#FFFFFF",
+        backgroundColor: isWeb20 ? "#FFFFFF" : "#1E88E5",
+        padding: { x: 12, y: 5 },
         fontStyle: "bold",
       })
       .setDepth(15);
@@ -100,8 +136,8 @@ export class LancePierreScene extends BaseMiniGame {
     innovations.forEach((inn, idx) => {
       const col = idx % 3;
       const row = Math.floor(idx / 3);
-      const x = 570 + col * 130;
-      const y = 418 - row * 128;
+      const x = isWeb20 ? 595 + col * 116 : 210 + col * 270;
+      const y = isWeb20 ? 392 - row * 106 : 165 + row * 165;
 
       const target = new InnovationTarget({
         scene: this,
@@ -110,16 +146,17 @@ export class LancePierreScene extends BaseMiniGame {
         innovation: inn,
         maxHits: difficulty.targetHits,
         theme,
+        width: isWeb20 ? 104 : 78,
+        height: isWeb20 ? 94 : 84,
         onHit: (t, rem) => this.handleTargetHit(t, rem),
         onBreak: (t) => this.handleTargetBroken(t),
       });
-      target.setScale(0.84);
       this.registerTarget(target);
 
       if (annee === 2016) {
         this.movingTargets.push({
           target,
-          vx: (idx % 2 === 0 ? 1 : -1) * difficulty.targetMoveSpeed * 0.45,
+          vx: (idx % 2 === 0 ? 1 : -1) * difficulty.targetMoveSpeed * 0.4,
         });
       }
     });
@@ -129,7 +166,7 @@ export class LancePierreScene extends BaseMiniGame {
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer) => {
       if (this.isPopupOpen || this.isExternalPaused || this.projectileFired || !this.projectile) return;
-      if (p.x < 460 || Phaser.Math.Distance.Between(p.x, p.y, this.anchorX, this.anchorY) <= 160) {
+      if (p.x < 480 || Phaser.Math.Distance.Between(p.x, p.y, this.anchorX, this.anchorY) <= 180) {
         this.isDragging = true;
         this.updateDrag(p.x, p.y);
       }
@@ -153,12 +190,10 @@ export class LancePierreScene extends BaseMiniGame {
     }
     this.pillars = [];
 
-    const color = this.levelData.annee === 2008 ? 0x64748b : 0x38bdf8;
+    if (this.levelData.annee !== 2008) return;
     for (let i = 0; i < 4; i += 1) {
-      const x = 510 + i * 130;
-      const rect = this.add
-        .rectangle(x, 466, 18, 92, color, 0.72)
-        .setStrokeStyle(1.5, 0xffffff, 0.45);
+      const x = 532 + i * 116;
+      const rect = this.add.rectangle(x, 422, 10, 56, 0x94a3b8, 0.65);
       this.pillars.push({ rect, broken: false });
     }
   }
@@ -167,52 +202,76 @@ export class LancePierreScene extends BaseMiniGame {
     if (this.projectile && this.projectile.active) {
       this.projectile.destroy();
     }
-    const color = this.levelData.annee === 2008 ? 0xfacc15 : 0xf43f5e;
-    this.projectile = this.add
-      .circle(this.anchorX, this.anchorY, 13, color)
-      .setStrokeStyle(2.5, 0xffffff, 0.95)
-      .setDepth(11);
+    const is2008 = this.levelData.annee === 2008;
+    const container = this.add.container(
+      is2008 ? this.anchorX : 480,
+      is2008 ? this.anchorY : 458
+    ).setDepth(11);
+
+    if (is2008) {
+      container.add(this.add.circle(0, 0, 14, 0xf59e0b).setStrokeStyle(2, 0x78350f));
+      container.add(this.add.circle(-4, -4, 5, 0xfef08a, 0.9));
+    } else {
+      // 2016 White/Blue capsule with dark border (PDF p.11)
+      container.add(this.add.circle(0, 0, 17, 0xffffff).setStrokeStyle(3, 0x1e293b));
+      const half = this.add.graphics();
+      half.fillStyle(0x1e88e5, 1);
+      half.slice(0, 0, 15, Phaser.Math.DegToRad(180), Phaser.Math.DegToRad(360), false);
+      half.fillPath();
+      half.lineStyle(2, 0x1e293b, 1);
+      half.lineBetween(-15, 0, 15, 0);
+      container.add(half);
+    }
+
+    this.projectile = container;
     this.projVx = 0;
     this.projVy = 0;
     this.projectileFired = false;
     this.shotIdleTimer = 0;
-    this.dragPoint = { x: this.anchorX, y: this.anchorY };
+    this.dragPoint = { x: container.x, y: container.y };
     this.aimGraphics.clear();
   }
 
   private computeLaunchVelocity(): { vx: number; vy: number } {
-    const dx = this.anchorX - this.dragPoint.x;
-    const dy = this.anchorY - this.dragPoint.y;
+    const startX = this.levelData.annee === 2008 ? this.anchorX : 480;
+    const startY = this.levelData.annee === 2008 ? this.anchorY : 458;
+    const dx = startX - this.dragPoint.x;
+    const dy = startY - this.dragPoint.y;
     const dist = Math.hypot(dx, dy);
     if (dist < 12) return { vx: 0, vy: 0 };
-    const powerScale = this.time.now < this.krachUntil ? 6.2 : 9.2;
+    const powerScale = this.time.now < this.krachUntil ? 6.4 : 9.4;
     return { vx: dx * powerScale, vy: dy * powerScale };
   }
 
   private updateDrag(px: number, py: number): void {
-    const dx = px - this.anchorX;
-    const dy = py - this.anchorY;
+    const startX = this.levelData.annee === 2008 ? this.anchorX : 480;
+    const startY = this.levelData.annee === 2008 ? this.anchorY : 458;
+    const dx = px - startX;
+    const dy = py - startY;
     const dist = Math.min(115, Math.hypot(dx, dy));
     const angle = Math.atan2(dy, dx);
     this.dragPoint = {
-      x: this.anchorX + Math.cos(angle) * dist,
-      y: this.anchorY + Math.sin(angle) * dist,
+      x: startX + Math.cos(angle) * dist,
+      y: startY + Math.sin(angle) * dist,
     };
     this.projectile.setPosition(this.dragPoint.x, this.dragPoint.y);
 
     this.aimGraphics.clear();
-    this.aimGraphics.lineStyle(3, 0xfde047, 0.9);
-    this.aimGraphics.lineBetween(this.anchorX - 8, this.anchorY, this.dragPoint.x, this.dragPoint.y);
-    this.aimGraphics.lineBetween(this.anchorX + 8, this.anchorY, this.dragPoint.x, this.dragPoint.y);
+    if (this.levelData.annee === 2008) {
+      this.aimGraphics.lineStyle(3, 0x78350f, 0.9);
+      this.aimGraphics.lineBetween(startX - 20, startY - 8, this.dragPoint.x, this.dragPoint.y);
+      this.aimGraphics.lineBetween(startX + 20, startY - 8, this.dragPoint.x, this.dragPoint.y);
+    }
 
     const { vx, vy } = this.computeLaunchVelocity();
+    const dotColor = this.levelData.annee === 2008 ? 0xff6a00 : 0xffffff;
     for (let s = 1; s <= 16; s += 1) {
       const t = s * 0.065;
       const tx = this.dragPoint.x + vx * t;
       const ty = this.dragPoint.y + vy * t + 0.5 * this.gravity * t * t;
-      if (ty > 515) break;
-      this.aimGraphics.fillStyle(0xffffff, Math.max(0.15, 0.9 - s * 0.045));
-      this.aimGraphics.fillCircle(tx, ty, 3);
+      if (ty > 495) break;
+      this.aimGraphics.fillStyle(dotColor, Math.max(0.25, 0.95 - s * 0.04));
+      this.aimGraphics.fillCircle(tx, ty, 3.5);
     }
   }
 
@@ -220,7 +279,9 @@ export class LancePierreScene extends BaseMiniGame {
     this.aimGraphics.clear();
     let { vx, vy } = this.computeLaunchVelocity();
     if (vx === 0 && vy === 0) {
-      this.projectile.setPosition(this.anchorX, this.anchorY);
+      const startX = this.levelData.annee === 2008 ? this.anchorX : 480;
+      const startY = this.levelData.annee === 2008 ? this.anchorY : 458;
+      this.projectile.setPosition(startX, startY);
       return;
     }
 
@@ -238,27 +299,36 @@ export class LancePierreScene extends BaseMiniGame {
     this.projVy = vy;
     this.projectileFired = true;
     this.shotsLeft -= 1;
-    this.shotsText.setText(`Projectiles : ${this.shotsLeft} / 5`);
+    this.shotsText.setText(`Tirs : ${this.shotsLeft} / 5`);
     sound.playClick();
   }
 
   private spawnYearEffectOrb(): void {
     if (this.activeBonusOrb || this.isPopupOpen || this.isExternalPaused) return;
     const is2008 = this.levelData.annee === 2008;
-    const orb = this.add.container(360, 110);
-    const bg = this.add.circle(0, 0, 20, is2008 ? 0xef4444 : 0x06b6d4, 0.9).setStrokeStyle(2, 0xffffff, 1);
-    const ico = this.add.text(0, 0, is2008 ? "📉" : "🤖", { fontSize: "20px" }).setOrigin(0.5);
-    orb.add([bg, ico]);
+    const orb = this.add.container(360, 120).setDepth(14);
+    const bg = this.add.circle(0, 0, 20, is2008 ? 0xc4121a : 0x1e88e5, 0.95).setStrokeStyle(2, 0xffffff, 1);
+    orb.add(bg);
     orb.setSize(40, 40).setInteractive({ useHandCursor: true });
+
+    renderLucideToPhaserTexture(
+      this,
+      is2008 ? "ui:zap" : "ui:bot",
+      { color: "#FFFFFF", strokeWidth: 2, size: 20 },
+      (key) => {
+        if (!orb.active || !this.textures.exists(key)) return;
+        orb.add(this.add.image(0, 0, key));
+      }
+    );
 
     orb.on(Phaser.Input.Events.POINTER_DOWN, () => {
       if (is2008) {
         this.krachUntil = this.time.now + 6000;
-        EventBus.emit("malus:activated", { id: "krach", label: "📉 Krach (tir faible 6s)", durationMs: 6000 });
+        EventBus.emit("malus:activated", { id: "krach", label: "Krach (tir faible 6s)", durationMs: 6000 });
         sound.playFail();
       } else {
         this.iaUntil = this.time.now + 5000;
-        EventBus.emit("bonus:activated", { id: "ia", label: "🤖 IA (visée auto 5s)", durationMs: 5000 });
+        EventBus.emit("bonus:activated", { id: "ia", label: "Bonus IA : visée auto", durationMs: 5000 });
         sound.playSuccess();
       }
       orb.destroy();
@@ -277,10 +347,17 @@ export class LancePierreScene extends BaseMiniGame {
     const dt = Math.min(0.05, delta / 1000);
     const now = this.time.now;
 
+    if (this.tickerText && this.tickerText.active) {
+      this.tickerText.x -= 65 * dt;
+      if (this.tickerText.x < -this.tickerText.width) {
+        this.tickerText.x = 960;
+      }
+    }
+
     for (const entry of this.movingTargets) {
       if (entry.target.broken || !entry.target.active) continue;
       const nextX = entry.target.x + entry.vx * dt;
-      if (nextX < 520 || nextX > 890) {
+      if (nextX < 140 || nextX > 850) {
         entry.vx *= -1;
       } else {
         entry.target.setPosition(nextX, entry.target.y);
@@ -303,19 +380,17 @@ export class LancePierreScene extends BaseMiniGame {
         this.projectile.x += this.projVx * subDt;
         this.projectile.y += this.projVy * subDt;
 
-        // Ground bounce
-        if (this.projectile.y >= 500 && this.projVy > 0) {
-          this.projectile.y = 500;
+        if (this.projectile.y >= 484 && this.projVy > 0) {
+          this.projectile.y = 484;
           this.projVy = -Math.abs(this.projVy) * 0.55;
           this.projVx *= 0.82;
         }
 
-        // Check pillar collisions
         for (const p of this.pillars) {
           if (p.broken || !p.rect.active) continue;
           if (
-            Math.abs(this.projectile.x - p.rect.x) <= 22 &&
-            Math.abs(this.projectile.y - p.rect.y) <= 56
+            Math.abs(this.projectile.x - p.rect.x) <= 20 &&
+            Math.abs(this.projectile.y - p.rect.y) <= 36
           ) {
             p.broken = true;
             p.rect.destroy();
@@ -325,10 +400,9 @@ export class LancePierreScene extends BaseMiniGame {
           }
         }
 
-        // Check InnovationTarget hits
         for (const t of this.targets) {
           if (t.broken || !t.active) continue;
-          if (Phaser.Math.Distance.Between(this.projectile.x, this.projectile.y, t.x, t.y) <= 50) {
+          if (Phaser.Math.Distance.Between(this.projectile.x, this.projectile.y, t.x, t.y) <= 52) {
             if (now >= (this.hitCooldownMap.get(t) ?? 0)) {
               this.hitCooldownMap.set(t, now + 220);
               const speed = Math.hypot(this.projVx, this.projVy);
@@ -345,7 +419,7 @@ export class LancePierreScene extends BaseMiniGame {
       const speed = Math.hypot(this.projVx, this.projVy);
       if (
         this.shotIdleTimer >= 3400 ||
-        (this.shotIdleTimer >= 1100 && speed < 45 && this.projectile.y >= 492) ||
+        (this.shotIdleTimer >= 1100 && speed < 45 && this.projectile.y >= 476) ||
         this.projectile.x > 980 ||
         this.projectile.x < -30
       ) {
@@ -353,7 +427,7 @@ export class LancePierreScene extends BaseMiniGame {
           this.spawnProjectileOnSlingshot();
         } else {
           this.shotsLeft = 5;
-          this.shotsText.setText(`Projectiles : ${this.shotsLeft} / 5`);
+          this.shotsText.setText(`Tirs : ${this.shotsLeft} / 5`);
           this.buildSecondaryStructure();
           this.spawnProjectileOnSlingshot();
           this.loseLife();
