@@ -68,9 +68,12 @@ export default function PhaserHost({
             arcade: { gravity: { x: 0, y: 0 }, debug: false },
           },
       scene: [],
+      callbacks: {
+        postBoot: (bootedGame) => {
+          bootedGame.scene.add(key, SceneClass, true, initData);
+        },
+      },
     });
-
-    game.scene.add(key, SceneClass, true, initData);
 
     return () => {
       game.destroy(true);

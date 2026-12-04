@@ -9,21 +9,16 @@ import { BossCasseSiteScene } from "@/game/scenes/BossCasseSiteScene";
 
 export type SceneConstructor = new () => Phaser.Scene;
 
-const SCENE_MAP: Partial<Record<GameType, SceneConstructor>> = {
-  "casse-briques": CasseBriquesScene,
-  "pic-a-glace": PicAGlaceScene,
-  "defense-antivirus": DefenseAntivirusScene,
-  "casse-briques-boss": BossCasseSiteScene,
+const SCENE_MAP: Partial<Record<GameType, { SceneClass: SceneConstructor; key: string }>> = {
+  "casse-briques": { SceneClass: CasseBriquesScene, key: "CasseBriquesScene" },
+  "pic-a-glace": { SceneClass: PicAGlaceScene, key: "PicAGlaceScene" },
+  "defense-antivirus": { SceneClass: DefenseAntivirusScene, key: "DefenseAntivirusScene" },
+  "casse-briques-boss": { SceneClass: BossCasseSiteScene, key: "BossCasseSiteScene" },
 };
 
 export function getSceneForGame(jeu: GameType): {
   SceneClass: SceneConstructor;
   key: string;
 } {
-  const SceneClass = SCENE_MAP[jeu] ?? CasseBriquesScene;
-  const key = SCENE_MAP[jeu] ? jeu : "casse-briques";
-  return {
-    SceneClass,
-    key,
-  };
+  return SCENE_MAP[jeu] ?? { SceneClass: CasseBriquesScene, key: "CasseBriquesScene" };
 }
